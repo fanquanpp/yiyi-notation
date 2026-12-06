@@ -1,19 +1,12 @@
 /*
- * HeroFallback —— 首页主视觉的静态 SVG 降级图。
+ * HeroStaff —— 首页主视觉（纯 2D 静态 SVG）。
  *
- * 依据：契约 §8.2（Hero3D 内部 ErrorBoundary → <HeroFallback/> 静态 SVG）、
- * frontend-3d-stack.md 三（WebGL 不可用/加载失败时的降级形态）。
- *
- * 构图语义与 3D 版一致：大谱表五线 × 2 + 高音谱号 + 若干音符头部，
- * 全部用纯色几何 SVG（禁令 8：图标只用纯色几何 SVG；禁令 4：无渐变）。
- * 装饰性图形：aria-hidden，不进无障碍树与 SEO（frontend-3d-stack.md 2.8）。
+ * 原 3D 方案（three.js/R3F）已按需求整体移除；本组件即原降级静态图
+ * （HeroFallback）转正：大谱表五线 × 2 + 谱号几何近似 + 音符头，
+ * 全部纯色几何 SVG（禁令 8：图标只用纯色几何 SVG；禁令 4：无渐变）。
+ * 装饰性图形：aria-hidden，不进无障碍树与 SEO；页面语义由标题承担。
  */
-import styles from './HeroFallback.module.css'
-
-interface HeroFallbackProps {
-  /** 容器高度，与 Hero3D 的 height prop 同语义；缺省用 CSS 默认。 */
-  height?: string
-}
+import styles from './HeroStaff.module.css'
 
 /** 单条五线的 y 基准：两条谱表共用一套比例坐标（viewBox 0 0 800 360）。 */
 const TREBLE_LINES = [96, 114, 132, 150, 168]
@@ -43,10 +36,10 @@ function StaffLines({ ys, width }: { ys: readonly number[]; width: number }): Re
   )
 }
 
-/** 静态降级主视觉：直角 1px 描边容器 + 纯色几何谱表图形。 */
-export default function HeroFallback({ height }: HeroFallbackProps): React.ReactElement {
+/** 静态主视觉：直角 1px 描边容器 + 纯色几何谱表图形。 */
+export default function HeroStaff(): React.ReactElement {
   return (
-    <div className={styles.wrap} style={height ? { height } : undefined}>
+    <div className={styles.wrap}>
       <svg
         className={styles.svg}
         viewBox="0 0 800 360"
@@ -58,7 +51,6 @@ export default function HeroFallback({ height }: HeroFallbackProps): React.React
         <StaffLines ys={TREBLE_LINES} width={120} />
         <StaffLines ys={BASS_LINES} width={120} />
         {/* 花括线：直角折线代替弧线（禁令 6：弧形） */}
-        <path d="M 96 96 L 96 288" className={styles.brace} />
         <path d="M 96 96 L 108 96 M 96 288 L 108 288 M 96 96 L 96 288" className={styles.brace} />
         {/* 高音谱号：纯色几何近似形（竖干 + 环）——装饰层，语义由页面标题承担 */}
         <g className={styles.clef}>
@@ -88,7 +80,7 @@ export default function HeroFallback({ height }: HeroFallbackProps): React.React
         <line x1={300} y1={216} x2={300} y2={288} className={styles.line} />
         <line x1={540} y1={216} x2={540} y2={288} className={styles.line} />
       </svg>
-      <p className={styles.caption}>谱表示意 · 静态展示</p>
+      <p className={styles.caption}>大谱表示意 · 纯展示</p>
     </div>
   )
 }

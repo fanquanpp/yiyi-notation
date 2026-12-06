@@ -1,13 +1,8 @@
 /**
- * 五线谱手工谱例组件（VexFlow 5 封装，owner：引擎组）。
+ * 五线谱手工谱例组件（VexFlow 5 封装，owner：引擎组）——纯静态展示。
  *
- * 契约（ARCHITECTURE.md §3.4）：VexExampleProps { spec, highlightIds?, onSymbolClick? }。
- * - Renderer(SVG) + Stave + StaveNote（staff-rendering.md 4.4 官方教程写法）；
- * - Registry：每个 VexNoteSpec.id 注册到 Registry 并 setAttribute('data-id', id)
- *   落到 SVG 节点（staff-rendering.md 4.5：element.ts:284 getSVGElement / :291 setAttribute）；
- * - 点击：container 事件代理，向上找 [data-id] → onSymbolClick(id)；
- * - highlightIds：命中节点加 .is-highlight 类（强调 = 描边/亮度，无发光）；
- * - grand 谱表：两条 Stave + StaveConnector 花括线（官方教程 Step 2 多声部式）。
+ * Renderer(SVG) + Stave + StaveNote（staff-rendering.md 4.4 官方教程写法）。
+ * 无点击、无高亮联动——谱例即图片，讲解语义由周边图文承担。
  */
 
 import { useEffect, useRef } from 'react'
@@ -21,9 +16,8 @@ const STAVE_Y = 40
 const STAVE_WIDTH = 420
 const NOTE_HEIGHT = 40 // 大谱表每行高度
 
-/** 把 VexNoteSpec 转 VexFlow StaveNote（id 注册 + data-id 标记） */
-function buildStaveNote(spec: VexNoteSpec, registry: VexFlow.Registry): VexFlow.StaveNote {
-  void registry
+/** 把 VexNoteSpec 转 VexFlow StaveNote */
+function buildStaveNote(spec: VexNoteSpec): VexFlow.StaveNote {
   const note = new VexFlow.StaveNote({
     keys: spec.keys,
     duration: spec.duration,
@@ -53,9 +47,6 @@ function buildStaveNote(spec: VexNoteSpec, registry: VexFlow.Registry): VexFlow.
       .setVerticalJustification(VexFlow.Annotation.VerticalJustify.TOP)
     note.addModifier(annotation, 0)
   }
-  // Registry 注册：default registry 开启时 setAttribute('id') 即自动登记，
-  // 之后可 registry.getElementById(spec.id) 反查并落到 SVG data-id（点击/高亮联动键）。
-  note.setAttribute('id', spec.id)
   return note
 }
 
@@ -75,9 +66,11 @@ function validateSpec(spec: VexExampleSpec): void {
   }
 }
 
-/** 渲染谱例到容器（返回 SVG 就绪标记） */
+/** 渲染谱例到容器 */
 function renderSpec(container: HTMLDivElement, spec: VexExampleSpec): void {
   container.replaceChildren()
+  // 谱例逻辑宽度固定（VexFlow 按像素排版），显示尺寸交给 CSS：
+  // SVG 设 width=100% + max-width，窄容器整体等比缩小（不裁切不撑破）。
   const width = spec.width ?? STAVE_WIDTH
   const renderer = new VexFlow.Renderer(container, VexFlow.Renderer.Backends.SVG)
   const grand = spec.clef === 'grand'
@@ -85,16 +78,13 @@ function renderSpec(container: HTMLDivElement, spec: VexExampleSpec): void {
   renderer.resize(width + STAVE_X * 2, height)
   const context = renderer.getContext()
 
-  const registry = new VexFlow.Registry()
-  VexFlow.Registry.enableDefaultRegistry(registry)
-
   try {
     const keySig = spec.keySignature ?? 'C'
     const timeSig = spec.timeSignature ?? '4/4'
 
     if (grand) {
       // 大谱表：高低两行 Stave + 花括线（StaveConnector type brace）
-      const trebleNotes = spec.notes.map((n: VexNoteSpec) => buildStaveNote(n, registry))
+      const trebleNotes = spec.notes.map((n: VexNoteSpec) => buildStaveNote(n))
       const staveTop = new VexFlow.Stave(STAVE_X, STAVE_Y, width)
       staveTop.addClef('treble').addKeySignature(keySig)
       if (spec.timeSignature !== undefined) staveTop.addTimeSignature(timeSig)
@@ -122,7 +112,7 @@ function renderSpec(container: HTMLDivElement, spec: VexExampleSpec): void {
       }
     } else {
       const clef = spec.clef === 'bass' ? 'bass' : 'treble'
-      const notes = spec.notes.map((n: VexNoteSpec) => buildStaveNote(n, registry))
+      const notes = spec.notes.map((n: VexNoteSpec) => buildStaveNote(n))
       const stave = new VexFlow.Stave(STAVE_X, STAVE_Y, width)
       stave.addClef(clef).addKeySignature(keySig)
       if (spec.timeSignature !== undefined) stave.addTimeSignature(timeSig)
@@ -136,36 +126,31 @@ function renderSpec(container: HTMLDivElement, spec: VexExampleSpec): void {
         voice.draw(context, stave)
       }
     }
-  } finally {
-    VexFlow.Registry.disableDefaultRegistry()
+  } catch {
+    // 预检已拦截常规错误；此处兜底不抛（避免 unhandled）
   }
 
-  // 渲染后把每个音符节点的 SVG 元素补 data-id（getSVGElement 在 draw 后才有值），
-  // 并补键盘可达性：tabindex=0 + role=button + aria-label（键序 = 谱例音符序，
-  // 键盘用户可 Tab 逐音符定位，Enter/Space 触发 onSymbolClick —— 质量门禁 §10.3）。
+  // SVG 响应式：VexFlow resize() 会把「逻辑宽度 px」以三处内联样式写死
+  // （容器 div.style.width、svg.style.width、svg.style.height），窄卡片必然溢出。
+  // 渲染后全部清除，改由 CSS 决定显示尺寸：svg width=100%、height:auto 等比缩放。
   const svg = container.querySelector('svg')
   if (svg !== null) {
-    for (const specNote of spec.notes) {
-      const element = registry.getElementById(specNote.id)
-      if (element === undefined) continue
-      const svgEl = element.getSVGElement()
-      svgEl?.setAttribute('data-id', specNote.id)
-      if (svgEl !== null && svgEl !== undefined) {
-        svgEl.setAttribute('tabindex', '0')
-        svgEl.setAttribute('role', 'button')
-        svgEl.setAttribute('aria-label', `谱例音符 ${specNote.id}`)
-      }
-    }
+    svg.style.width = '100%'
+    svg.style.height = 'auto'
+    svg.style.display = 'block'
+    svg.removeAttribute('width')
+    svg.removeAttribute('height')
   }
+  // VexFlow 在外层容器 div 上也写了 style.width（element.style.width = 逻辑宽度 px）
+  container.style.width = ''
+  container.style.height = ''
 }
 
 export function VexExample(props: VexExampleProps): React.JSX.Element {
-  const { spec, highlightIds } = props
-  // 回调不解构（契约签名为方法语法，解构触发 unbound-method）；统一经 props.onSymbolClick 调用
+  const { spec } = props
   const containerRef = useRef<HTMLDivElement>(null)
 
   // 渲染期同步预检：spec 能否绘制（renderSpec 纯函数；真正绘制在 effect 中做 DOM 副作用）。
-  // 预检结果直接用于本次渲染输出（合法：派生自 props，非 effect 内 setState）。
   let renderError: string | undefined
   try {
     validateSpec(spec)
@@ -177,45 +162,8 @@ export function VexExample(props: VexExampleProps): React.JSX.Element {
   useEffect(() => {
     const container = containerRef.current
     if (container === null) return
-    try {
-      renderSpec(container, spec)
-    } catch {
-      // 预检已拦截常规错误；此处兜底不抛（避免 unhandled）
-    }
+    renderSpec(container, spec)
   }, [spec])
-
-  // 高亮（直接改 DOM 类，不重渲）
-  useEffect(() => {
-    const container = containerRef.current
-    if (container === null) return
-    container.querySelectorAll<SVGElement>('[data-id]').forEach((node) => {
-      const id = node.getAttribute('data-id')
-      const on = id !== null && highlightIds !== undefined && highlightIds.includes(id)
-      node.classList.toggle('is-highlight', on)
-    })
-  }, [highlightIds, spec])
-
-  // 点击/键盘（事件代理 → [data-id]；键盘目标即带 tabindex 的音符节点，
-  // 逐音符定位，不再回退到「第一个音符」）
-  const activate = (element: Element): void => {
-    if (props.onSymbolClick === undefined) return
-    const target = element.closest<SVGElement>('[data-id]')
-    if (target === null) return
-    const id = target.getAttribute('data-id')
-    if (id !== null) props.onSymbolClick(id)
-  }
-
-  const handleClick = (event: React.MouseEvent<HTMLDivElement>): void => {
-    activate(event.target as Element)
-  }
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (event.key !== 'Enter' && event.key !== ' ') return
-    const target = (event.target as Element).closest<SVGElement>('[data-id]')
-    if (target === null) return
-    event.preventDefault()
-    activate(event.target as Element)
-  }
 
   if (renderError !== undefined) {
     return (
@@ -224,16 +172,7 @@ export function VexExample(props: VexExampleProps): React.JSX.Element {
       </div>
     )
   }
-  return (
-    <div
-      ref={containerRef}
-      className={styles.frame}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      role="group"
-      aria-label="可点击谱例：Tab 逐音符定位，Enter 查看说明"
-    />
-  )
+  return <div ref={containerRef} className={styles.frame} role="img" aria-label="五线谱谱例" />
 }
 
 export default VexExample

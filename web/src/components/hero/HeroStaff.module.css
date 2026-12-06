@@ -1,5 +1,5 @@
 /*
- * HeroFallback.module.css —— 静态降级主视觉样式。
+ * HeroStaff.module.css —— 首页静态主视觉样式。
  * 直角 1px 描边容器（契约 §9.3），无渐变无光晕（stylelint 机器检查）。
  */
 
@@ -57,7 +57,7 @@
 
 .caption {
   margin: 12px 0 0;
-  font-size: clamp(10px, 1.4dvh, 12px);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.3em;
   color: var(--pg-sub);

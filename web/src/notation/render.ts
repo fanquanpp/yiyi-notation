@@ -3,7 +3,7 @@
  *
  * 输出契约（ARCHITECTURE.md §3.2）：
  * - 每个语义记号一个 `<g data-symbol="<kind>" data-idx="<遍历序号>">`；
- *   data-idx 与 model 遍历序号一一对应，供 onSymbolClick(idx) / highlight: Set<number> 使用；
+ *   data-idx 与 model 遍历序号一一对应（定位与教学讲解锚点用）；
  * - 断音用 ▼ 实心倒三角（B8）；圆点只用于八度点（B2）与附点（B3）；
  * - 减时线横贯组内音符（含间隔成员），拍界/小节线/换行断开（B4，layout 层已分组）；
  * - 装饰记号避让：高音点最上、断音 ▼ 次之、连音数字再次（自上而下多行避让）。

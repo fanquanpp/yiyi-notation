@@ -1,18 +1,14 @@
 /**
- * 依依相音 · 首页（owner：界面组）
+ * 依依相音 · 首页
  *
- * 3D 主视觉按契约 §8.2 懒加载 components/hero/ 默认导出（props: {height?, reduced?}），
- * 3D chunk 独立于所有路由（契约 §10.2）；无障碍与 reduced-motion 降级由 hero 内部处理。
- * 栏目入口用 EntryCard（纯展示导航，无测验无打分入口）。
+ * 主视觉为纯 2D 静态 SVG（原 three.js 3D 方案已整体移除）。
+ * 栏目入口用 EntryCard（纯展示导航）。
  */
-import { lazy, Suspense } from 'react'
 import { EntryCard } from '@/components/ui/EntryCard'
+import HeroStaff from '@/components/hero/HeroStaff'
 import { Kicker } from '@/components/ui/Kicker'
 import { Section } from '@/components/ui/Section'
 import styles from './HomePage.module.css'
-
-// 3D 主视觉整体懒加载：three/R3F 全部代码独立 chunk，首屏不加载（frontend-3d-stack.md 三）
-const Hero3D = lazy(() => import('@/components/hero/Hero3D'))
 
 const ENTRIES = [
   {
@@ -57,10 +53,7 @@ export default function HomePage() {
   return (
     <div className={styles.page}>
       <section className={styles.hero}>
-        {/* 3D 主视觉：内部自带 ErrorBoundary → HeroFallback；reduced-motion 渲染静帧 */}
-        <Suspense fallback={<div className={styles.heroFallback} aria-hidden="true" />}>
-          <Hero3D height="min(56dvh, 520px)" />
-        </Suspense>
+        <HeroStaff />
         <div className={styles.heroText}>
           <Kicker>识谱教学 · 符号图鉴 · 纯展示</Kicker>
           <h1 className={styles.heroTitle}>依依相音</h1>

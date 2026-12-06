@@ -165,30 +165,14 @@ export interface VexExampleSpec {
 }
 
 // ---------------------------------------------------------------------------
-// §3.4 组件 Props（三个谱面组件，owner：引擎组）
+// §3.4 组件 Props（三个谱面组件，owner：引擎组）——纯静态展示，无交互无播放
 // ---------------------------------------------------------------------------
-
-/** 五线谱音符点击信息（OSMD GetNearestNote 定位结果） */
-export interface StaffNoteInfo {
-  /** 'C4'（SPN） */
-  pitchName: string
-  midi: number
-  measureNumber: number
-  /** 官方 iterator 时间提取式：RealValue * 4 * 60 / bpm（恒 BPM 假设） */
-  timestampSec: number
-}
 
 /** 简谱谱面组件 Props */
 export interface JianpuScoreProps {
   score: JianpuScoreModel
-  /** idx = model 遍历序号 */
-  onSymbolClick?(idx: number): void
-  /** 高亮的 model 遍历序号集合 */
-  highlight?: Set<number>
   /** 覆盖 score.tempo */
   tempo?: number
-  /** true 时点击发声（走 lib/audio.ts） */
-  playable?: boolean
 }
 
 /** 五线谱谱例组件 Props（OSMD 封装，渲染真实 MusicXML 片段） */
@@ -197,33 +181,11 @@ export interface StaffExampleProps {
   xml: string
   /** 兜底二次裁切（含端点） */
   measures?: [number, number]
-  /** 内部走 GetNearestNote */
-  onNoteClick?(note: StaffNoteInfo): void
-  /** true 时显示走带游标并按谱播放（smplr + lookahead） */
-  play?: boolean
 }
 
 /** 五线谱手工谱例组件 Props（VexFlow 封装） */
 export interface VexExampleProps {
   spec: VexExampleSpec
-  highlightIds?: string[]
-  /** id = VexNoteSpec.id */
-  onSymbolClick?(id: string): void
-}
-
-// ---------------------------------------------------------------------------
-// §3.5 lib/audio.ts 对外 API 类型（实现见 src/lib/audio.ts）
-// ---------------------------------------------------------------------------
-
-/** 钢琴音源抽象（smplr SplendidGrandPiano 的最小面） */
-export interface PianoLike {
-  start(note: { midi: number; time?: number; duration?: number; velocity?: number }): void
-  ready: Promise<void>
-}
-
-/** 播放调度句柄 */
-export interface SchedulerHandle {
-  stop(): void
 }
 
 // ---------------------------------------------------------------------------

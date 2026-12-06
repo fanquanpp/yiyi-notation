@@ -1,6 +1,6 @@
-/* 五线谱手工谱例容器：直角 1px 描边（契约 9.3），无圆角无渐变无发光 */
+/* 五线谱手工谱例容器：直角 1px 描边（契约 9.3），无圆角无渐变无发光。
+   谱例为纯静态展示：无点击无高亮，SVG 由组件按容器宽度响应式缩放。 */
 .frame {
-  overflow-x: auto;
   padding: 8px;
   border: 1px solid var(--pg-line, #cfe2ee);
   border-radius: 0;
@@ -8,36 +8,7 @@
   color: var(--pg-ink, #16283b);
 }
 
-/* 键盘焦点：容器与逐音符均可聚焦，专属 focus-visible 样式（WCAG 2.4.7） */
-.frame:focus-visible {
-  outline: 1px solid var(--pg-accent-deep, #1f6f9e);
-  outline-offset: 2px;
-}
-
-/* 逐音符节点（renderSpec 后为 [data-id] 节点补 tabindex=0/role=button） */
-.frame svg [data-id] {
-  cursor: pointer;
-}
-
-/* 逐音符键盘焦点：专属 focus-visible 样式（WCAG 2.4.7） */
-.frame svg [data-id]:focus-visible {
-  outline: 1px solid var(--pg-accent-deep, #1f6f9e);
-  outline-offset: 2px;
-}
-
 /* VexFlow SVG：谱线弱化为 sub 色 */
 .frame svg path {
   fill: currentcolor;
-}
-
-/* 高亮态：accent 描边 + 提亮（禁发光/背景填充） */
-.frame svg [data-id].is-highlight {
-  outline: 1px solid var(--pg-accent, #2e9ccb);
-  fill: var(--pg-accent, #2e9ccb);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .frame {
-    scroll-behavior: auto;
-  }
 }

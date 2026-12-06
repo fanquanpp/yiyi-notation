@@ -46,7 +46,7 @@ export function enumerateJianpuItems(score: JianpuScoreModel): JianpuIndexedItem
   return result
 }
 
-/** 按遍历序号取回条目（越界返回 undefined，供 onSymbolClick 高亮校验用） */
+/** 按遍历序号取回条目（越界返回 undefined） */
 export function getJianpuItemByIdx(
   score: JianpuScoreModel,
   idx: number,

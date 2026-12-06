@@ -33,7 +33,10 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+
+  /* 320px 下限在 390px 视口（减页边距后 ~358px 可用）恰好放不下：用 min() 让
+     单列时收窄到 100%，多列时仍保持 320px 起步（越界修复：scrollW 542→390） */
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 14px;
   align-items: start;
 }

@@ -45,6 +45,8 @@
 
 .entryGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+
+  /* 同图鉴页：280px 下限在小视口放不下（越界 408→390），min() 收窄兜底 */
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 16px;
 }

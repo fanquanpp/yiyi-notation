@@ -8,6 +8,7 @@
  */
 import { lazy, Suspense } from 'react'
 import type { SymbolEntry } from '@/types/notation'
+import { smuflChar } from '@/lib/smufl'
 import styles from './SymbolCard.module.css'
 
 // 谱面组件来自引擎组（components/notation/），带各自的样式与交互，全部懒加载——
@@ -27,8 +28,11 @@ export function SymbolCard({ entry, expanded = false }: SymbolCardProps) {
   return (
     <article className={styles.card} aria-labelledby={`symbol-${entry.id}`}>
       <header className={styles.head}>
+        {/* SMuFL 字形：glyphSmufl 是字形名（如 gClef），须经码位映射表转成
+            U+Exxx 字符再交给 Bravura Text 渲染；未收录的字形名不显示文字
+            （防止字形名被当普通文本渲染撑爆卡片），只留占位框。 */}
         <span className={styles.glyph} aria-hidden="true">
-          {entry.glyphSmufl ?? ''}
+          {entry.glyphSmufl !== undefined ? (smuflChar(entry.glyphSmufl) ?? '') : ''}
         </span>
         <div>
           <h3 id={`symbol-${entry.id}`} className={styles.name}>

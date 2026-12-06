@@ -21,6 +21,14 @@ html {
   }
 }
 
+/* 全站盒模型统一 border-box：width:100% + padding/border 不再把元素撑出视口
+   （越界修复：390px 视口上首页主视觉 W392 → 390）。伪元素同参避免意外。 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
 

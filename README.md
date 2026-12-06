@@ -24,12 +24,9 @@ npm run typecheck && npm run lint && npm run lint:css && npm run test   # 质量
 | 库 | 许可 | 用途 |
 |---|---|---|
 | react / react-dom | MIT | UI 框架 |
-| three / @react-three/fiber / @react-three/drei | MIT | 首页 3D 主视觉 |
 | vexflow | MIT | 五线谱手工谱例渲染 |
 | opensheetmusicdisplay | BSD-3-Clause | MusicXML 渲染（真实谱例） |
 | tonal | MIT | 乐理音高计算 |
-| smplr | MIT | 钢琴采样音源（默认采样库 AKAI Public Domain） |
-| tone | MIT | 音频调度 |
 | fast-xml-parser | MIT | MusicXML 解析 |
 | motion | MIT | 动效 |
 
