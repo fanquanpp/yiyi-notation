@@ -1,0 +1,35 @@
+/* 五线谱谱例容器：直角 1px 描边（契约 9.3 卡片标准模板），无圆角无渐变无发光 */
+.frame {
+  overflow-x: auto;
+  padding: 12px;
+  border: 1px solid var(--pg-line, #cfe2ee);
+  border-radius: 0;
+  background: var(--pg-card, #f8fbfd);
+  color: var(--pg-ink, #16283b);
+}
+
+/* OSMD 输出的五线谱 SVG：谱线用 --pg-sub 弱化，音符用 ink（看图识字层级） */
+.frame svg .vf-stave path {
+  stroke: var(--pg-sub, #5f8ba3);
+}
+
+.frame svg text {
+  fill: currentcolor;
+}
+
+/* OSMD 内建游标：accent 色竖线（扁平实色，无光晕） */
+.frame svg .vf-cursor path {
+  fill: var(--pg-accent, #2e9ccb);
+}
+
+/* 键盘焦点：音符头（渲染后补 tabindex=0/role=button）专属 focus-visible 样式 */
+.frame svg .vf-notehead:focus-visible {
+  outline: 1px solid var(--pg-accent-deep, #1f6f9e);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    scroll-behavior: auto;
+  }
+}

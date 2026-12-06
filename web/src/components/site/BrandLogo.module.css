@@ -1,0 +1,31 @@
+/* 品牌字标：手写体 + 波浪线装饰（local-survey.md 2.5 装饰元素表） */
+.brand {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--pg-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.name {
+  font-family: var(--pg-font-hand);
+  font-size: 26px;
+  line-height: 1.1;
+  text-decoration: underline wavy;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: rgb(102 204 255 / 55%);
+  text-underline-offset: 6px;
+  transition: color 0.25s ease;
+}
+
+.brand:hover .name {
+  color: var(--pg-accent-deep);
+}
+
+.tagline {
+  color: var(--pg-sub);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+}

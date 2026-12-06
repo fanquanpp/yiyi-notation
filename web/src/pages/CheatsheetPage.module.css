@@ -1,0 +1,8 @@
+/* 对照速查页：表格区之间的留白与脚注 */
+.footNote {
+  max-width: 720px;
+  margin: 0;
+  color: var(--pg-sub);
+  font-size: 12px;
+  line-height: 1.8;
+}

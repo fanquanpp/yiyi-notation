@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="依依相音：简谱与钢琴五线谱的识谱教学与符号图鉴，纯展示、无测验。"
+    />
+    <meta name="theme-color" content="#ebf1f4" />
+    <title>依依相音</title>
+    <script>
+      // 主题引导（首帧前执行，防闪白）：
+      // 读 localStorage('yiyi-notation-theme') → 无则跟随系统 prefers-color-scheme →
+      // 写 document.documentElement.dataset.theme，供 [data-theme='dark'] 全站样式挂载。
+      // 切换主题只切实色底，不做过渡动画（设计禁令：无渐变无辉光）。
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('yiyi-notation-theme')
+          var dark =
+            stored === 'dark' ||
+            (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

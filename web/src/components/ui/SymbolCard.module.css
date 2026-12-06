@@ -1,0 +1,139 @@
+/* 图鉴条目卡：契约 §9.3 标准模板 —— 1px 直角描边 + card 底，hover 只换边框色 */
+.card {
+  padding: 18px 20px;
+  background-color: var(--pg-card);
+  border: 1px solid var(--pg-line);
+  border-radius: 0;
+  transition: border-color 0.25s ease;
+}
+
+.card:hover {
+  border-color: var(--pg-accent-deep);
+}
+
+.head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+/* SMuFL 单符号：Bravura Text 零边距字形直排展示 */
+.glyph {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--pg-accent-deep);
+  font-family: var(--pg-font-music);
+  font-size: 30px;
+  line-height: 1;
+
+  /* 兜底框：字形缺失时不塌陷，直角 1px 描边 */
+  border: 1px solid var(--pg-line);
+}
+
+.name {
+  margin: 0;
+  color: var(--pg-ink);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.nameEn {
+  margin: 2px 0 0;
+  color: var(--pg-sub);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+}
+
+.summary {
+  margin: 0 0 8px;
+  color: var(--pg-ink);
+  line-height: 1.8;
+}
+
+.effect {
+  margin: 0 0 8px;
+  color: var(--pg-sub);
+}
+
+.effectLabel {
+  color: var(--pg-accent-deep);
+  font-weight: 700;
+}
+
+.variant {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  color: var(--pg-sub);
+  border-left: 2px solid var(--pg-accent);
+  font-size: 12.5px;
+}
+
+.example {
+  margin: 12px 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--pg-line);
+}
+
+.examplePending {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--pg-line);
+  color: var(--pg-sub);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+
+.exampleLoading {
+  margin: 0;
+  color: var(--pg-sub);
+  font-size: 12px;
+}
+
+.bothWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sources {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--pg-line);
+}
+
+.sourcesLabel {
+  color: var(--pg-sub);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+}
+
+.sourceList {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+.sourceLink {
+  color: var(--pg-sub);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.sourceLink:hover {
+  color: var(--pg-accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sourceNote {
+  color: var(--pg-sub);
+}

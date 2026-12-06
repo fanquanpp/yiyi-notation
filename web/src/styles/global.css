@@ -1,0 +1,123 @@
+/**
+ * 依依相音 · 全局基线样式（owner：界面组）
+ *
+ * 照录参考项目 index.css 的可迁移部分：color-scheme、body 硬编码双主题底色（防加载闪底）、
+ * ::selection、细条滚动条、overflow-x 防横向滚动、focus-visible 基线。
+ * 见 docs/research/local-survey.md §2.2。
+ */
+
+html {
+  color-scheme: light dark;
+
+  /* 固定顶栏下的锚点跳转让开顶栏高度（WCAG 2.2 2.4.11 focus not obscured）。
+     移动端（≤860px）顶栏纵向堆叠：品牌 + 换行文字导航 + 主题按钮 ≈ 190-220px，
+     取 230px 保守值（复核问题 17/30：140px 不够，首屏标题被顶栏遮挡）。 */
+  scroll-padding-top: 72px;
+}
+
+@media (width <= 860px) {
+  html {
+    scroll-padding-top: 230px;
+  }
+}
+
+body {
+  margin: 0;
+
+  /* 亮色底硬编码（与 --pg-bg 同值），字体切换/样式表加载完成前不闪白底 */
+  background-color: #ebf1f4;
+  color: #16283b;
+  font-family: 'Noto Sans SC Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: clamp(13px, 1.5vw, 14.5px);
+  line-height: 1.75;
+
+  /* 全站禁横向滚动 */
+  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-theme='dark'] body {
+  background-color: #161c23;
+  color: #e6edf2;
+}
+
+/* 文字选中：点缀色 #66ccff 底 + 深墨字（参考站 index.css:35-38 原样） */
+::selection {
+  background-color: #6cf;
+  color: #0b2a45;
+}
+
+/* 细条滚动条（参考站 index.css:74-98 做法：3px 透明 border + content-box 收条） */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #b7cfdd;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #8fb5c9;
+}
+
+html[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background-color: #3a4a58;
+}
+
+html[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+  background-color: #4c6070;
+}
+
+/* Firefox 滚动条 */
+* {
+  scrollbar-color: #b7cfdd transparent;
+  scrollbar-width: thin;
+}
+
+html[data-theme='dark'] * {
+  scrollbar-color: #3a4a58 transparent;
+}
+
+/* 移动端通配隐藏滚动条（参考站同款） */
+@media (pointer: coarse) {
+  ::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+}
+
+/* 键盘可达基线：焦点可见（WCAG 2.4.7），1px 直角描边 + 2px 偏移，无光晕 */
+:focus-visible {
+  outline: 1px solid var(--pg-accent, #2e9ccb);
+  outline-offset: 2px;
+}
+
+/* 图标/图片基线 */
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

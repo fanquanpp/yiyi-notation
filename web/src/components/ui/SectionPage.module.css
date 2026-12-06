@@ -1,0 +1,31 @@
+/* 内页标准骨架：大标题手写体 clamp 一档，正文区限宽 */
+.page {
+  max-width: 1080px;
+  padding: clamp(24px, 4vh, 56px) clamp(16px, 3vw, 48px) 60px;
+  margin: 0 auto;
+}
+
+.head {
+  margin-bottom: clamp(26px, 5vh, 48px);
+}
+
+.title {
+  margin: 0 0 14px;
+  font-family: var(--pg-font-hand);
+  font-size: clamp(44px, 6vw, 76px);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--pg-ink);
+}
+
+.lead {
+  max-width: 720px;
+  margin: 0;
+  color: var(--pg-sub);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(26px, 4vh, 44px);
+}

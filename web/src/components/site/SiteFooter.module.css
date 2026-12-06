@@ -1,0 +1,30 @@
+/* 站点页脚：纯文字 11px，无容器底色，仅上缘 1px 分隔线 */
+.footer {
+  margin-top: auto;
+  padding: 26px clamp(16px, 3vw, 48px) 34px;
+  border-top: 1px solid var(--pg-line);
+  color: var(--pg-sub);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0 0 6px;
+  line-height: 1.8;
+}
+
+.link {
+  color: var(--pg-sub);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.link:hover {
+  color: var(--pg-accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

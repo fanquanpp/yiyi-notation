@@ -1,0 +1,62 @@
+/**
+ * 依依相音 · 全站主题令牌（owner：界面组）
+ *
+ * --pg-* 配色令牌照录参考项目 tianyi-mingyige（src/components/site/SiteChrome.module.css:7-38），
+ * 见 docs/research/local-survey.md §2.2；新增三个字体令牌 --pg-font-hand/--pg-font-body/--pg-font-music。
+ * 暗色主题统一挂在 [data-theme='dark'] 选择器上（html 元素属性，index.html 引导脚本首帧写入）。
+ */
+
+/* 亮色：纸感青灰 + 字体令牌（亮暗一致，全放 :root） */
+:root {
+  --pg-bg: #ebf1f4;
+  --pg-ink: #16283b;
+
+  /* 次级正文色：#5f8ba3 对 bg/card 仅 3.2-3.5:1（WCAG 1.4.3 正文需 4.5:1），
+     加深为 #4a7088（on bg 4.65 / on card 5.10，实测） */
+  --pg-sub: #4a7088;
+  --pg-accent: #2e9ccb;
+
+  /* accent 文字专用（导航激活/过滤激活/链接等正文级颜色）：
+     #2e9ccb 作文字仅 2.7-3.0:1 不达标；--pg-accent-deep on bg 4.81 / on card 5.28，
+     暗色 #3fa9dd on card 5.78 / on bg 6.48，双主题均过 4.5:1（WCAG 1.4.3） */
+  --pg-accent-deep: #1f6f9e;
+  --pg-pop: #ff5c8a;
+  --pg-card: #f8fbfd;
+  --pg-line: #cfe2ee;
+  --pg-bub: rgb(102 204 255 / 50%);
+
+  /* 手写体标题/品牌（Ma Shan Zheng，与隔壁项目同款保持系列视觉一致） */
+  --pg-font-hand: 'Ma Shan Zheng', 'KaiTi', 'STKaiti', 'DFKai-SB', cursive;
+
+  /* 正文（Noto Sans SC 可变字体，按 unicode-range 分片加载） */
+  --pg-font-body: 'Noto Sans SC Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+  /* SMuFL 音乐符号文本字体（图鉴单符号直排展示；font-display: block 防闪替） */
+  --pg-font-music: 'Bravura Text', serif;
+}
+
+/* 暗色：深夜蓝 */
+[data-theme='dark'] {
+  --pg-bg: #161c23;
+  --pg-ink: #e6edf2;
+  --pg-sub: #93a7b6;
+  --pg-accent: #6cf;
+  --pg-accent-deep: #3fa9dd;
+  --pg-pop: #ff5c8a;
+  --pg-card: #1e262e;
+  --pg-line: #313c46;
+  --pg-bub: rgb(102 204 255 / 30%);
+}
+
+/* Bravura Text 音乐字体：fontsource 默认 font-display: swap，
+   图鉴卡片要求 font-display: block 防闪替（music-fonts.md 4.3）——
+   这里以同族名重声明一次覆盖 swap（后声明的 @font-face 同族覆盖前者）。 */
+@font-face {
+  font-family: 'Bravura Text';
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src:
+    url('@fontsource/bravura-text/files/bravura-text-latin-400-normal.woff2') format('woff2'),
+    url('@fontsource/bravura-text/files/bravura-text-latin-400-normal.woff') format('woff');
+}

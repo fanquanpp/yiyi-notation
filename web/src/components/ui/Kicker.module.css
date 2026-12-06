@@ -1,0 +1,18 @@
+/* Kicker 眉题：clamp 小字 + 0.3em 字距 + 菱形点缀（几何 SVG） */
+.kicker {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 10px;
+  color: var(--pg-sub);
+  font-size: clamp(10px, 1.4dvh, 12px);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+}
+
+.diamond {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  color: var(--pg-accent);
+}

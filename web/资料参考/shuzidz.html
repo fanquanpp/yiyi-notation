@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五线谱符号 ↔ 数字简谱 对照表</title>
+<style>
+:root{
+  --bg:#0b0e14; --card:#141926; --card2:#1b2233; --line:#293246;
+  --text:#e8eef9; --muted:#8996b3;
+  --accent:#4fd1c5; --gold:#f5c451; --good:#4ade80;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1100px 600px at 15% -5%,#1a2438 0%,#0b0e14 55%);
+  color:var(--text);min-height:100vh;padding:24px 14px 80px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-size:25px;margin:0 0 6px;font-weight:800;letter-spacing:.3px}
+h1 small{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 20px;line-height:1.75}
+.sub b{color:var(--accent)}
+
+/* 核心三要素 */
+.core{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:20px}
+.core .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.core .box .t{font-size:12px;color:var(--muted);letter-spacing:1px;margin-bottom:6px}
+.core .box .d{font-size:13.5px;line-height:1.8}
+.core .box .d b{color:var(--gold)}
+.core .box .d code{background:var(--card2);padding:1px 6px;border-radius:5px;color:var(--accent);font-size:13px}
+
+/* 工具栏 */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar input{
+  flex:1;min-width:200px;background:#0d1119;border:1px solid var(--line);
+  border-radius:10px;color:var(--text);padding:11px 14px;font-size:14px;font-family:inherit;
+}
+.toolbar input:focus{outline:none;border-color:var(--accent)}
+.toolbar input::placeholder{color:#5c6884}
+
+/* 分类按钮 */
+.cats{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.cats button{
+  background:var(--card);border:1px solid var(--line);color:var(--muted);
+  padding:8px 13px;border-radius:9px;cursor:pointer;font-size:13px;
+  transition:.16s;font-weight:600;font-family:inherit;
+}
+.cats button:hover{color:var(--text);border-color:#3a4560}
+.cats button.active{background:linear-gradient(135deg,#4fd1c5,#3b9ede);color:#06121a;border-color:transparent;font-weight:800}
+
+/* 卡片 */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:18px;margin-bottom:16px;animation:fadeUp .3s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card h2{font-size:15px;margin:0 0 4px;font-weight:700;color:var(--accent)}
+.card .desc{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.6}
+
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:620px}
+th,td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;line-height:1.6}
+th{color:var(--muted);font-weight:600;font-size:11.5px;letter-spacing:.6px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(79,209,197,.04)}
+td.sym{width:78px;text-align:center}
+td.name{white-space:nowrap;font-weight:600;color:#dbe4f5;width:110px}
+td.meaning{color:#b9c4dc}
+td.jp{width:130px}
+td.jp code{
+  background:var(--card2);border:1px solid var(--line);
+  padding:3px 8px;border-radius:6px;color:var(--gold);
+  font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  display:inline-block;white-space:nowrap;
+}
+td.jp .none{color:#5c6884;font-size:12.5px}
+td.note{color:var(--muted);font-size:12.5px;width:180px}
+
+.hidden{display:none!important}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:50px 0}
+
+/* 底部总结 */
+.footer-tip{
+  background:linear-gradient(135deg,rgba(79,209,197,.08),rgba(59,158,222,.06));
+  border:1px solid rgba(79,209,197,.25);border-radius:16px;padding:18px 20px;
+  font-size:13.5px;line-height:2;color:#b9c4dc;
+}
+.footer-tip b{color:var(--accent)}
+.footer-tip code{background:rgba(0,0,0,.3);padding:2px 7px;border-radius:5px;color:var(--gold);font-size:12.5px}
+
+@media(max-width:640px){
+  h1{font-size:20px}
+  .cats{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+  .cats button{white-space:nowrap;font-size:12px;padding:7px 11px}
+  table{min-width:560px;font-size:13px}
+  td.name{width:96px}
+  td.note{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>五线谱符号 ↔ 数字简谱 对照表<small>一张表看懂那些“小蝌蚪”</small></h1>
+  <p class="sub">五线谱的符号很多，但简谱的核心只有三样东西：<b>数字（音高）、点（八度）、线（时值）</b>。其余的表情、结构记号，简谱大多用同样的符号或文字标注。搜索或点击分类，找到你想查的符号。</p>
+
+  <div class="core">
+    <div class="box">
+      <div class="t">音高</div>
+      <div class="d"><b>1 2 3 4 5 6 7</b> = do re mi fa sol la si<br>数字本身代表音级，对应哪个音由谱头的 <code>1=X</code> 决定</div>
+    </div>
+    <div class="box">
+      <div class="t">八度</div>
+      <div class="d">数字上方加点 <code>1̇</code> = 高八度<br>数字下方加点 <code>1̣</code> = 低八度</div>
+    </div>
+    <div class="box">
+      <div class="t">时值</div>
+      <div class="d">横线 <code>-</code> 延长 1 拍<br>下划线 <code>_</code> 减半时值<br>附点 <code>.</code> 延长一半</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="搜索符号名称或含义，例如：跳音、反复、8va、延长…">
+  </div>
+
+  <div class="cats" id="cats"></div>
+  <div id="tables"></div>
+
+  <div class="footer-tip" style="margin-top:8px">
+    <b>一句话记忆：</b>五线谱里“决定音高”的是谱号+调号+音符位置；简谱里“决定音高”的是 <code>1=X</code> + 数字 + 点。<br>
+    五线谱里“决定时值”的是符头空心/实心 + 符干 + 符尾 + 附点；简谱里就是 <code>-</code>、<code>_</code>、<code>.</code>。<br>
+    其余符号（力度、反复、延长、跳音、琶音等）在简谱里几乎原样保留，所以这张表同时也是你的“五线谱符号小字典”。
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   符号绘制
+   ========================================================= */
+function noteSym(type, dotted){
+  const c = '#c7d3ee';
+  const hollow = type === 'whole' || type === 'half';
+  const stem = type !== 'whole';
+  const flags = type === 'eighth' ? 1 : type === 'sixteenth' ? 2 : 0;
+  const cx = 18, cy = 38;
+  let s = `<svg width="44" height="56" viewBox="0 0 44 56" style="overflow:visible;display:block;margin:0 auto">`;
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="7" ry="5" fill="${hollow?'none':c}" stroke="${c}" stroke-width="${hollow?2:0}" transform="rotate(-20 ${cx} ${cy})"/>`;
+  if(stem){
+    const sx = cx + 6.6;
+    const top = type === 'sixteenth' ? 8 : 10;
+    s += `<line x1="${sx}" y1="${cy}" x2="${sx}" y2="${top}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+    for(let i = 0; i < flags; i++){
+      const fy = top + i * 9;
+      s += `<path d="M ${sx} ${fy} q 13 5 9 16 q -2 -9 -9 -11 z" fill="${c}"/>`;
+    }
+  }
+  if(dotted) s += `<circle cx="${cx+15}" cy="${cy}" r="2.4" fill="${c}"/>`;
+  s += `</svg>`;
+  return s;
+}
+
+function restSym(type){
+  const c = '#c7d3ee';
+  let s = `<svg width="40" height="52" viewBox="0 0 40 52" style="overflow:visible;display:block;margin:0 auto">`;
+  if(type === 'whole'){
+    s += `<rect x="10" y="16" width="18" height="5.5" fill="${c}"/>`;
+  } else if(type === 'half'){
+    s += `<rect x="10" y="24" width="18" height="5.5" fill="${c}"/>`;
+  } else if(type === 'quarter'){
+    s += `<path d="M 22 10 q 9 10 0 17 q -8 6 -1 13 q 5 5 8 1" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  } else if(type === 'eighth'){
+    s += `<circle cx="13" cy="12" r="3.2" fill="${c}"/>`;
+    s += `<path d="M 16 14 q 10 8 2 15 q -6 5 0 9" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`;
+  } else if(type === 'sixteenth'){
+    s += `<circle cx="13" cy="10" r="3" fill="${c}"/><circle cx="13" cy="13.5" r="3" fill="${c}"/>`;
+    s += `<path d="M 16 12 q 10 8 2 15 q -6 5 0 9" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`;
+  }
+  s += `</svg>`;
+  return s;
+}
+
+/* 简单文本符号封装 */
+function txt(ch, size, color){
+  return `<span style="font-size:${size||20}px;font-weight:700;color:${color||'#c7d3ee'};font-family:'Segoe UI Symbol','Apple Symbols',serif;line-height:1">${ch}</span>`;
+}
+
+/* 延长记号 */
+const fermataSVG = `<svg width="34" height="30" viewBox="0 0 34 30" style="overflow:visible;display:block;margin:0 auto">
+  <path d="M 5 22 A 12 12 0 0 1 29 22" fill="none" stroke="#c7d3ee" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="17" cy="13" r="2.8" fill="#c7d3ee"/>
+</svg>`;
+
+/* 琶音波浪线 */
+const arpeggioSVG = `<svg width="26" height="50" viewBox="0 0 26 50" style="overflow:visible;display:block;margin:0 auto">
+  <path d="M 18 6 q -10 8 0 16 q 10 8 0 16" fill="none" stroke="#c7d3ee" stroke-width="2" stroke-linecap="round"/>
+</svg>`;
+
+/* 连音线 */
+const slurSVG = `<svg width="52" height="26" viewBox="0 0 52 26" style="overflow:visible;display:block;margin:0 auto">
+  <path d="M 6 20 Q 26 2 46 20" fill="none" stroke="#c7d3ee" stroke-width="2" stroke-linecap="round"/>
+</svg>`;
+
+/* 重音 */
+const accentSVG = `<svg width="30" height="26" viewBox="0 0 30 26" style="overflow:visible;display:block;margin:0 auto">
+  <path d="M 6 6 L 24 13 L 6 20" fill="none" stroke="#c7d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+/* 跳音点 */
+const staccSVG = `<svg width="30" height="26" viewBox="0 0 30 26" style="overflow:visible;display:block;margin:0 auto">
+  <circle cx="15" cy="13" r="4" fill="#c7d3ee"/>
+</svg>`;
+
+/* 保持音横线 */
+const tenutoSVG = `<svg width="30" height="20" viewBox="0 0 30 20" style="overflow:visible;display:block;margin:0 auto">
+  <line x1="7" y1="10" x2="23" y2="10" stroke="#c7d3ee" stroke-width="2.4" stroke-linecap="round"/>
+</svg>`;
+
+/* 指法 */
+const fingSVG = `<span style="display:inline-flex;gap:6px;font-size:15px;font-weight:700;color:#c7d3ee;font-family:ui-monospace,monospace">1 2 3 4 5</span>`;
+
+/* =========================================================
+   数据
+   ========================================================= */
+const DATA = [
+  {
+    id:'header', title:'① 谱头与调性', desc:'每行谱表最左边的那一坨，决定了“这首曲子是什么调、什么拍子、多快”。',
+    rows:[
+      { s: txt('𝄞',30), n:'高音谱号', m:'又叫 G 谱号，圈圈绕第二线，第二线就是 G。右手旋律常用。', j:'<span class="none">无对应</span>', note:'简谱用谱头“1=D”确定主音，不用谱号' },
+      { s: txt('𝄢',30), n:'低音谱号', m:'又叫 F 谱号，两个点夹住第四线，第四线就是 F。左手伴奏常用。', j:'<span class="none">无对应</span>', note:'低音声部用数字下方加点的写法' },
+      { s: txt('♯♯',22,'#f5c451'), n:'调号（升号）', m:'写在谱号后面，表示整行里哪些音要升半音。两个升号 = D 大调。', j:'<code>1=D</code>', note:'D 大调里 3=F♯、7=C♯，升号隐含在数字里' },
+      { s: txt('♭♭♭',20,'#f5c451'), n:'调号（降号）', m:'三个降号 = 降 E 大调。第 87 小节起《笨鸥》转到这里。', j:'<code>1=♭E</code>', note:'降 E 大调里 4=♭A、5=♭B' },
+      { s: txt('♮',24), n:'还原号', m:'临时取消调号里的升或降，把这个音还原。', j:'<code>♮4</code>', note:'简谱在数字前加 ♮，或直接写还原后的音' },
+      { s: `<span style="display:inline-flex;flex-direction:column;line-height:1;font-size:13px;font-weight:700;color:#c7d3ee"><span>4</span><span style="border-top:1.5px solid #c7d3ee;padding-top:1px">4</span></span>`, n:'拍号', m:'上面的 4 = 每小节 4 拍；下面的 4 = 四分音符算 1 拍。', j:'<code>4/4</code>', note:'简谱写法完全相同' },
+      { s: txt('♩=90',15,'#f5c451'), n:'速度标记', m:'每分钟 90 个四分音符。数字越大越快。', j:'<code>♩=90</code>', note:'简谱同样写在谱头，也可写“中速”' },
+      { s: txt('dolce',12,'#c7d3ee'), n:'表情术语', m:'如 dolce（柔美地）、cantabile（如歌地），提示演奏风格。', j:'<span class="none">文字标注</span>', note:'简谱没有专用符号，直接写文字' }
+    ]
+  },
+  {
+    id:'note', title:'② 音符与时值', desc:'符头空心/实心、有没有符干、符尾几条，决定了这个音“响多久”。',
+    rows:[
+      { s: noteSym('whole'), n:'全音符', m:'空心、没有符干，最长。以四分音符为 1 拍时算 4 拍。', j:'<code>1 - - -</code>', note:'数字后每加一条横线延长 1 拍' },
+      { s: noteSym('half'), n:'二分音符', m:'空心、有符干，2 拍。', j:'<code>1 -</code>', note:'一条横线' },
+      { s: noteSym('quarter'), n:'四分音符', m:'实心、有符干，1 拍。简谱里的基准时值。', j:'<code>1</code>', note:'什么都不加' },
+      { s: noteSym('eighth'), n:'八分音符', m:'实心，符干上 1 条符尾，½ 拍。', j:'<code>1_</code>', note:'一条下划线（减时线）' },
+      { s: noteSym('sixteenth'), n:'十六分音符', m:'符干上 2 条符尾，¼ 拍。', j:'<code>1=</code>', note:'两条下划线' },
+      { s: noteSym('quarter', true), n:'附点音符', m:'音符右边一个小点，时值增加原来的一半。附点四分 = 1.5 拍。', j:'<code>1.</code>', note:'数字后加附点' },
+      { s: noteSym('half', true), n:'附点二分音符', m:'2 + 1 = 3 拍。', j:'<code>1 - .</code>', note:'横线后再加附点' },
+      { s: `<span style="font-size:13px;font-weight:700;color:#c7d3ee;letter-spacing:1px">(1 2 3)</span>`, n:'三连音', m:'把两份时间平均分成三份，三个音各占 ⅔ 拍（或按标记的时值分配）。', j:'<code>(1 2 3)</code>', note:'用括号把三个数字括起来' },
+      { s: slurSVG, n:'延音线（同音）', m:'连接两个相同音高，后一个不重新弹，时值相加。', j:'<code>1~1</code>', note:'简谱用波浪线 ~ 连接' },
+      { s: slurSVG, n:'连奏线（不同音）', m:'连接不同音高，要求弹得圆滑连贯，不改变时值。', j:'<code>1 2 3</code> 上方画弧线', note:'简谱通常直接画连音弧线' }
+    ]
+  },
+  {
+    id:'rest', title:'③ 休止符', desc:'安静，但拍子照样在走。简谱用数字 0 表示。',
+    rows:[
+      { s: restSym('whole'), n:'全休止符', m:'挂在第四线下方，停 4 拍。', j:'<code>0 - - -</code>', note:'0 后加三条横线' },
+      { s: restSym('half'), n:'二分休止符', m:'坐在第三线上方，停 2 拍。', j:'<code>0 -</code>', note:'0 后一条横线' },
+      { s: restSym('quarter'), n:'四分休止符', m:'停 1 拍。', j:'<code>0</code>', note:'单独的 0' },
+      { s: restSym('eighth'), n:'八分休止符', m:'停 ½ 拍。', j:'<code>0_</code>', note:'0 加一条下划线' },
+      { s: restSym('sixteenth'), n:'十六分休止符', m:'停 ¼ 拍。', j:'<code>0=</code>', note:'0 加两条下划线' },
+      { s: restSym('quarter'), n:'附点休止符', m:'停 1.5 拍（原时值 + 一半）。', j:'<code>0.</code>', note:'0 后加附点' }
+    ]
+  },
+  {
+    id:'articulation', title:'④ 发音与装饰记号', desc:'同样的音高和时值，加不加这些符号，弹出来的“语气”完全不同。',
+    rows:[
+      { s: staccSVG, n:'跳音', m:'音符上方或下方的小圆点，短促、有弹性地弹。', j:'<code>1̇</code> 上方加 ·', note:'简谱同样在数字上方加小圆点' },
+      { s: accentSVG, n:'重音', m:'“>”表示这个音要明显加强。', j:'<code>&gt;1</code>', note:'简谱在数字上方加 >' },
+      { s: tenutoSVG, n:'保持音', m:'音符上方短横线，表示时值要弹足、拉满。', j:'<code>1</code> 上方加 —', note:'注意和减时线（下方）区分' },
+      { s: `<span style="font-size:18px;font-weight:800;color:#c7d3ee">▼</span>`, n:'顿音 / 断奏', m:'比跳音更短促、更用力，常带重音感。', j:'<code>▼1</code>', note:'简谱在数字上方加 ▼' },
+      { s: arpeggioSVG, n:'琶音', m:'和弦左侧的波浪线，从最低音快速依次弹到最高音。', j:'和弦左侧加波浪线', note:'简谱同样画波浪线' },
+      { s: `<span style="font-size:11px;font-weight:700;color:#c7d3ee;line-height:1">小音符</span>`, n:'倚音', m:'主音前的小装饰音，很快地滑进主音。', j:'<code>小数字 + 斜线</code>', note:'简谱用小号数字并加斜线' },
+      { s: txt('tr',16), n:'颤音', m:'主音与上方邻音快速交替，像鸟抖翅膀。', j:'<code>tr</code>', note:'简谱在数字上方写 tr' },
+      { s: txt('〰',18), n:'波音', m:'主音 → 上方邻音 → 主音，快速一进一出。', j:'<code>〰</code>', note:'简谱在数字上方画波浪号' },
+      { s: txt('∽',18), n:'回音', m:'上方邻音 → 主音 → 下方邻音 → 主音，绕一圈回来。', j:'<code>∽</code>', note:'简谱在数字上方画回音符号' },
+      { s: `<span style="font-size:16px;color:#c7d3ee">╱</span>`, n:'滑音', m:'从一个音滑向另一个音，常见于弦乐和民乐。', j:'数字间画斜线', note:'简谱用斜线或文字“滑”' }
+    ]
+  },
+  {
+    id:'structure', title:'⑤ 结构与反复', desc:'决定“弹到哪、从哪回来、哪里结束”。',
+    rows:[
+      { s: txt('|',18), n:'小节线', m:'划分小节，每两条之间拍数固定。', j:'<code>|</code>', note:'写法完全相同' },
+      { s: txt('||',18), n:'终止线', m:'一细一粗，表示全曲或段落结束。', j:'<code>||</code>', note:'写法完全相同' },
+      { s: txt('||:',16), n:'反复记号', m:'从 ||: 弹到 :|| 后，再回到 ||: 处弹一遍。', j:'<code>||: … :||</code>', note:'写法完全相同' },
+      { s: `<span style="font-size:12px;font-weight:700;color:#c7d3ee">1.&nbsp;&nbsp;2.</span>`, n:'房子（反复结尾）', m:'第一遍弹 1. 房子，第二遍跳过 1. 弹 2. 房子。', j:'<code>1. 2.</code>', note:'简谱同样用房子标记' },
+      { s: txt('D.C.',12), n:'从头反复', m:'Da Capo，回到曲子最开头再弹。', j:'<code>D.C.</code>', note:'文字标注' },
+      { s: txt('D.S.',12), n:'从记号处反复', m:'Dal Segno，回到 𝄋 记号处再弹。', j:'<code>D.S.</code>', note:'文字标注' },
+      { s: txt('Fine',12), n:'结束', m:'表示“到这里就结束”，常和 D.C./D.S. 配合。', j:'<code>Fine</code>', note:'文字标注' },
+      { s: txt('Coda',11), n:'尾声', m:'跳到尾声段落（常配 𝄌 符号）。', j:'<code>Coda</code>', note:'文字标注' },
+      { s: fermataSVG, n:'延长记号', m:'音符或休止符上方，表示可以自由延长，由演奏者决定。', j:'<code>𝄐</code>', note:'简谱在数字上方加延长记号' },
+      { s: txt('𝄎',18), n:'重复小节', m:'表示这一小节和前一小时完全一样，照抄一遍。', j:'<code>𝄎</code>', note:'简谱也常用这个符号或写“同前”' }
+    ]
+  },
+  {
+    id:'octave', title:'⑥ 八度记号', desc:'高八度、低八度，简谱全靠“点”来解决。',
+    rows:[
+      { s: txt('8va',13), n:'高八度记号', m:'写在谱表上方加虚线，虚线范围内的音全部高八度演奏。', j:'<code>1̇</code>', note:'简谱在数字上方加一个点' },
+      { s: txt('8vb',13), n:'低八度记号', m:'写在谱表下方，范围内的音低八度演奏。', j:'<code>1̣</code>', note:'简谱在数字下方加一个点' },
+      { s: `<span style="font-size:13px;color:#c7d3ee">— 音符 —</span>`, n:'加线', m:'音符超出五线谱范围时，用短横线临时扩展。', j:'<code>2̇</code> / <code>7̣</code>', note:'简谱用多个点表示更远的高低音' },
+      { s: `<span style="font-size:16px;font-weight:700;color:#c7d3ee">1̇&nbsp;1&nbsp;1̣</span>`, n:'高音点 / 低音点', m:'五线谱靠位置，简谱靠数字上下的点。', j:'<code>1̇</code> 高八度 <code>1̣</code> 低八度', note:'每多一个点 = 多一个八度' }
+    ]
+  },
+  {
+    id:'dynamic', title:'⑦ 力度记号', desc:'弹多响？简谱直接沿用这些字母。',
+    rows:[
+      { s: txt('ppp',12), n:'极弱', m:'pianissimo，非常轻。', j:'<code>ppp</code>', note:'写法完全相同' },
+      { s: txt('pp',13), n:'很弱', m:'很轻地弹。', j:'<code>pp</code>', note:'写法完全相同' },
+      { s: txt('p',15), n:'弱', m:'轻。', j:'<code>p</code>', note:'写法完全相同' },
+      { s: txt('mp',13), n:'中弱', m:'温柔地进入。《笨鸥》第 1 小节就是 mp。', j:'<code>mp</code>', note:'写法完全相同' },
+      { s: txt('mf',13), n:'中强', m:'稍有力。《笨鸥》第 54、102 小节。', j:'<code>mf</code>', note:'写法完全相同' },
+      { s: txt('f',16), n:'强', m:'情绪扬起。《笨鸥》第 5、24 小节。', j:'<code>f</code>', note:'写法完全相同' },
+      { s: txt('ff',15), n:'很强', m:'高潮爆发。《笨鸥》第 55、87 小节。', j:'<code>ff</code>', note:'写法完全相同' },
+      { s: txt('cresc.',11), n:'渐强', m:'逐渐变响。谱面上常画成 <，虚线标出范围。', j:'<code>cresc.</code> 或 <code>&lt;</code>', note:'写法完全相同' },
+      { s: txt('dim.',12), n:'渐弱', m:'逐渐变轻。常画成 >，虚线标出范围。', j:'<code>dim.</code> 或 <code>&gt;</code>', note:'写法完全相同' },
+      { s: txt('sfz',12), n:'突强', m:'sforzando，突然加重某一下。', j:'<code>sfz</code>', note:'写法完全相同' }
+    ]
+  },
+  {
+    id:'other', title:'⑧ 其他实用符号', desc:'指法、踏板、换气……这些“辅助信息”简谱也基本原样保留。',
+    rows:[
+      { s: fingSVG, n:'指法数字', m:'1 拇指、2 食指、3 中指、4 无名指、5 小指。', j:'<code>1 2 3 4 5</code>', note:'简谱标在数字上方或下方' },
+      { s: txt('Ped.',11), n:'踏板记号', m:'Ped. = 踩下延音踏板，* = 松开。', j:'<code>Ped.</code> <code>*</code>', note:'简谱同样用文字标注' },
+      { s: txt('V',14), n:'换气记号', m:'在音符上方，表示可以在这里呼吸、稍作停顿。', j:'<code>V</code>', note:'简谱同样用 V 或逗号' },
+      { s: txt('♪',18), n:'琶音 / 分解和弦', m:'五线谱上写成纵向和弦，简谱常写成横向依次排列。', j:'<code>1 3 5</code>', note:'左手伴奏常这样简化' },
+      { s: txt('♮',18), n:'临时升降还原', m:'这一小节内临时改变某个音，只在本小节有效。', j:'<code>♯4 ♭7 ♮1</code>', note:'简谱在数字前加 ♯/♭/♮' }
+    ]
+  }
+];
+
+/* =========================================================
+   渲染
+   ========================================================= */
+const tablesEl = document.getElementById('tables');
+const catsEl = document.getElementById('cats');
+const searchEl = document.getElementById('search');
+
+let currentCat = 'all';
+
+function buildTables(){
+  tablesEl.innerHTML = '';
+  DATA.forEach(cat => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.cat = cat.id;
+    card.innerHTML = `
+      <h2>${cat.title}</h2>
+      <p class="desc">${cat.desc}</p>
+      <div class="tblwrap">
+        <table>
+          <thead><tr><th>符号</th><th>名称</th><th>五线谱含义</th><th>简谱写法</th><th>备注</th></tr></thead>
+          <tbody>${cat.rows.map(r => `
+            <tr data-text="${(r.n + r.m + r.note).replace(/<[^>]+>/g,'')}">
+              <td class="sym">${r.s}</td>
+              <td class="name">${r.n}</td>
+              <td class="meaning">${r.m}</td>
+              <td class="jp">${r.j}</td>
+              <td class="note">${r.note}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    tablesEl.appendChild(card);
+  });
+}
+
+function buildCats(){
+  catsEl.innerHTML = '';
+  const all = document.createElement('button');
+  all.textContent = '全部';
+  all.dataset.cat = 'all';
+  all.classList.add('active');
+  catsEl.appendChild(all);
+  DATA.forEach(cat => {
+    const b = document.createElement('button');
+    b.textContent = cat.title.replace(/^[①②③④⑤⑥⑦⑧]\s*/, '');
+    b.dataset.cat = cat.id;
+    catsEl.appendChild(b);
+  });
+  catsEl.querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      catsEl.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      currentCat = b.dataset.cat;
+      applyFilter();
+    };
+  });
+}
+
+function applyFilter(){
+  const q = (searchEl.value || '').trim().toLowerCase();
+  let anyVisible = false;
+
+  document.querySelectorAll('#tables .card').forEach(card => {
+    const catMatch = currentCat === 'all' || card.dataset.cat === currentCat;
+    let rowCount = 0;
+
+    card.querySelectorAll('tbody tr').forEach(tr => {
+      const text = (tr.dataset.text || '').toLowerCase();
+      const match = catMatch && (!q || text.indexOf(q) >= 0);
+      tr.classList.toggle('hidden', !match);
+      if(match) rowCount++;
+    });
+
+    const show = catMatch && rowCount > 0;
+    card.classList.toggle('hidden', !show);
+    if(show) anyVisible = true;
+  });
+
+  const old = document.querySelector('.empty');
+  if(!anyVisible){
+    if(!old){
+      const d = document.createElement('div');
+      d.className = 'empty';
+      d.textContent = '没有找到匹配的符号，换个关键词试试（例如：跳音、延长、反复、8va、附点）';
+      tablesEl.appendChild(d);
+    }
+  } else if(old){
+    old.remove();
+  }
+}
+
+buildTables();
+buildCats();
+applyFilter();
+
+searchEl.addEventListener('input', applyFilter);
+</script>
+</body>
+</html>

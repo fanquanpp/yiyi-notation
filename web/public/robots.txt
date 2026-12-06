@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 部署于 GitHub Pages 子路径 https://<owner>.github.io/yiyi-notation/
+Sitemap: https://<owner>.github.io/yiyi-notation/sitemap.xml

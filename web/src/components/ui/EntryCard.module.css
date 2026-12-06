@@ -1,0 +1,71 @@
+/* 栏目入口卡：整卡 Link + 偏移色块装饰（扁平实色，无渐变） */
+.card {
+  position: relative;
+  display: block;
+  padding: 18px 20px;
+  text-decoration: none;
+  background-color: var(--pg-card);
+  border: 1px solid var(--pg-line);
+  border-radius: 0;
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.card:hover {
+  border-color: var(--pg-accent-deep);
+}
+
+/* 偏移色块：卡片右后方一整块半透明点缀色实色方格（构成用途） */
+.offsetBlock {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  background-color: var(--pg-bub);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kicker {
+  color: var(--pg-sub);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+}
+
+.title {
+  font-family: var(--pg-font-hand);
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--pg-ink);
+  transition: color 0.25s ease;
+}
+
+.card:hover .title {
+  color: var(--pg-accent-deep);
+}
+
+.description {
+  color: var(--pg-sub);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.go {
+  margin-top: 4px;
+  color: var(--pg-accent-deep);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  transition: color 0.25s ease;
+}
+
+.card:hover .go {
+  color: var(--pg-accent-deep);
+}

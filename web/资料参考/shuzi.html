@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《笨鸥》简谱转换器 · 五线谱→数字简谱</title>
+<style>
+:root{
+  --bg:#0b0e14; --card:#141926; --card2:#1b2233; --line:#293246;
+  --text:#e8eef9; --muted:#8996b3;
+  --accent:#4fd1c5; --gold:#f5c451; --good:#4ade80; --bad:#f87171;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1100px 600px at 15% -5%,#1a2438 0%,#0b0e14 55%);
+  color:var(--text);min-height:100vh;padding:24px 14px 70px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:25px;margin:0 0 6px;font-weight:800}
+h1 small{font-size:14px;color:var(--muted);font-weight:400;margin-left:8px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 20px;line-height:1.7}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;position:sticky;top:8px;z-index:20;
+  background:rgba(11,14,20,.85);backdrop-filter:blur(10px);padding:7px;border-radius:14px;border:1px solid var(--line)}
+.tabs button{
+  background:transparent;border:1px solid transparent;color:var(--muted);
+  padding:8px 12px;border-radius:9px;cursor:pointer;font-size:13px;
+  transition:.18s;font-weight:600;font-family:inherit;white-space:nowrap;
+}
+.tabs button:hover{color:var(--text);background:var(--card2)}
+.tabs button.active{background:linear-gradient(135deg,#4fd1c5,#3b9ede);color:#06121a;font-weight:800}
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 14px;font-weight:700;color:var(--accent);letter-spacing:.5px}
+.card h3{font-size:14px;margin:16px 0 10px;font-weight:600;color:var(--gold)}
+.hint{margin-top:12px;font-size:13.5px;color:var(--muted);min-height:22px;text-align:center;line-height:1.6}
+.hint b{color:var(--accent)}
+.tip{font-size:13px;color:var(--muted);line-height:1.85;margin-top:14px}
+.tip code{background:var(--card2);padding:1px 6px;border-radius:5px;color:var(--accent);font-size:12px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:14px}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:9px 16px;border-radius:9px;cursor:pointer;font-size:13.5px;transition:.15s;font-family:inherit;font-weight:500}
+.btn:hover{background:#242d40}
+.btn.primary{background:linear-gradient(135deg,#4fd1c5,#38bdf8);color:#06121a;border:none;font-weight:800}
+.btn.gold{background:linear-gradient(135deg,#f5c451,#f59e0b);color:#1a1205;border:none;font-weight:800}
+svg.staff{width:100%;height:auto;display:block;background:linear-gradient(180deg,#111621,#161d2b);border-radius:12px;touch-action:none}
+
+/* 简谱渲染 */
+.jp-line{display:flex;flex-wrap:wrap;gap:10px 6px;align-items:flex-end;padding:14px;background:var(--card2);border-radius:12px;min-height:70px;font-size:20px;line-height:1.6}
+.jp-note{position:relative;display:inline-flex;flex-direction:column;align-items:center;padding:8px 3px 6px;border-radius:6px;transition:.15s;cursor:default;color:#dbe4f5}
+.jp-note.playing{background:rgba(79,209,197,.18);color:var(--accent);box-shadow:0 0 0 1px rgba(79,209,197,.4)}
+.jp-num{font-weight:700;font-size:21px;line-height:1}
+.jp-dot-top,.jp-dot-bot{position:absolute;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:1px;color:var(--gold);line-height:1}
+.jp-dot-top{top:-2px}
+.jp-dot-bot{bottom:-4px}
+.jp-dot-mark{position:absolute;right:-4px;bottom:2px;font-size:16px;color:var(--accent)}
+.jp-dash{letter-spacing:2px;color:var(--muted);font-size:18px}
+.jp-note.eighth::after,.jp-note.sixteenth::after,.jp-note.sixteenth::before{
+  content:'';position:absolute;left:0;right:0;height:1.5px;background:currentColor;border-radius:1px;
+}
+.jp-note.eighth::after{bottom:2px}
+.jp-note.sixteenth::after{bottom:2px}
+.jp-note.sixteenth::before{bottom:5px}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td b{color:var(--accent)}
+td code{background:var(--card2);padding:1px 5px;border-radius:4px;font-size:12px;color:var(--gold)}
+
+/* 数字卡片 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:9px}
+.sym{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px 8px;cursor:pointer;transition:.2s;text-align:center}
+.sym:hover{border-color:var(--accent);transform:translateY(-2px)}
+.sym .ic{font-size:22px;font-weight:800;color:var(--gold);height:30px;display:flex;align-items:center;justify-content:center}
+.sym .nm{font-size:12.5px;font-weight:600;margin-top:3px}
+.sym .loc{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* 输入区 */
+textarea{
+  width:100%;min-height:110px;background:#0d1119;border:1px solid var(--line);
+  border-radius:10px;color:var(--text);padding:12px 14px;font-size:15px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.7;
+  resize:vertical;
+}
+textarea:focus{outline:none;border-color:var(--accent)}
+.syntax{font-size:12px;color:var(--muted);line-height:1.8;margin-top:8px}
+.syntax code{background:var(--card2);padding:1px 5px;border-radius:4px;color:var(--gold);font-size:11.5px}
+
+@media(max-width:640px){
+  h1{font-size:20px}
+  .tabs{overflow-x:auto;flex-wrap:nowrap}
+  .tabs button{font-size:12px;padding:7px 10px}
+  .jp-line{font-size:17px}
+  .jp-num{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>《笨鸥》简谱转换器<small>五线谱 → 数字简谱</small></h1>
+  <p class="sub">先认清简谱的“数字语言”，再用播放器把五线谱一句一句“翻译”过来。最后附上《笨鸥》的结构框架和教学示范。</p>
+
+  <nav class="tabs">
+    <button data-tab="basic" class="active">① 简谱速成</button>
+    <button data-tab="map">② 五线谱对照</button>
+    <button data-tab="player">③ 简谱播放器</button>
+    <button data-tab="structure">④ 《笨鸥》结构框架</button>
+    <button data-tab="method">⑤ 转换方法与工具</button>
+  </nav>
+
+  <!-- ================= ① 简谱速成 ================= -->
+  <section id="tab-basic" class="panel active">
+    <div class="card">
+      <h2>数字 1–7：do re mi fa sol la si</h2>
+      <div class="grid" id="numGrid"></div>
+      <div class="hint" id="numHint">点数字，听它在 D 大调里的音高（1=D）</div>
+      <div class="tip">
+        <b>《笨鸥》是 D 大调</b>，所以简谱开头会写 <code>1=D</code>。这表示“数字 1 唱 D 这个音”，而不是 C。<br>
+        D 大调音阶：<b>1=D，2=E，3=F♯，4=G，5=A，6=B，7=C♯</b>。注意 3 和 7 天然带升号。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>高低音：数字头上的点</h2>
+      <div class="grid" id="octGrid"></div>
+      <div class="hint" id="octHint">点卡片听不同八度的 1（D）</div>
+      <div class="tip">
+        <b>没有点</b> = 中音区（1 对应 D4）；<b>上面一个点</b> = 高八度（1̇ = D5）；<b>两个点</b> = 高两个八度。<br>
+        <b>下面一个点</b> = 低八度（1̣ = D3）；<b>两个点</b> = 低两个八度。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>时值：数字后面的横线、下划线、附点</h2>
+      <div class="grid" id="durGrid"></div>
+      <div class="hint" id="durHint">点卡片听时值长度（以四分音符 = 1 拍）</div>
+      <div class="tip">
+        <b>横线 <code>-</code></b>：每条延长 1 拍。四分音符 <code>1</code>，二分音符 <code>1-</code>，全音符 <code>1---</code>。<br>
+        <b>下划线 <code>_</code></b>：减时线。一条 = 八分音符（½ 拍），两条 = 十六分音符（¼ 拍）。<br>
+        <b>附点 <code>.</code></b>：延长一半。附点四分音符 = 1.5 拍。<br>
+        <b>休止符 <code>0</code></b>：安静，但拍子照走。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>连音线、三连音、小节线</h2>
+      <div class="kv" style="display:grid;grid-template-columns:100px 1fr;gap:9px 14px;font-size:14px;line-height:1.7">
+        <div style="color:var(--muted)">连音线</div><div>用 <code>~</code> 连接相同音高，如 <code>1~1</code>，后一个音不重新弹，时值相加。</div>
+        <div style="color:var(--muted)">三连音</div><div>用括号 <code>(1 2 3)</code> 表示三个音平分两份时间（总时值 = 2 拍，每个 ⅔ 拍）。</div>
+        <div style="color:var(--muted)">小节线</div><div>用 <code>|</code> 分隔小节。播放器会自动跳过，只做视觉分隔。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ② 五线谱对照 ================= -->
+  <section id="tab-map" class="panel">
+    <div class="card">
+      <h2>高音谱表 ↔ 简谱数字（1=D）</h2>
+      <svg id="mapSvg" class="staff" viewBox="0 0 360 200"></svg>
+      <div class="hint" id="mapHint">鼠标悬停到五线谱的线或间上，显示对应的简谱数字</div>
+      <div class="tip">
+        高音谱表是右手旋律的主战场。记住几个锚点：<b>第二线 = 4（G）</b>，<b>第三间 = 7（C♯）</b>，<b>第四线 = 高音 1（D5）</b>。<br>
+        简谱的高低音点在这里非常重要：第三间 C♯5 是中音 7，第四线 D5 是高音 1，只差半音，但简谱写法不同。
+      </div>
+    </div>
+    <div class="card">
+      <h2>低音谱表 ↔ 简谱数字（1=D）</h2>
+      <table>
+        <tr><th>五线谱位置</th><th>音名</th><th>简谱写法</th><th>说明</th></tr>
+        <tr><td>第一线</td><td>G2</td><td><code>4,,</code></td><td>倍低音 4（G）</td></tr>
+        <tr><td>第一间</td><td>A2</td><td><code>5,,</code></td><td>倍低音 5（A）</td></tr>
+        <tr><td>第二线</td><td>B2</td><td><code>6,,</code></td><td>倍低音 6（B）</td></tr>
+        <tr><td>第二间</td><td>C♯3</td><td><code>7,,</code></td><td>倍低音 7（C♯）</td></tr>
+        <tr><td>第三线</td><td>D3</td><td><code>1,</code></td><td>低音 1（D）</td></tr>
+        <tr><td>第三间</td><td>E3</td><td><code>2,</code></td><td>低音 2（E）</td></tr>
+        <tr><td>第四线</td><td>F♯3</td><td><code>3,</code></td><td>低音 3（F♯）</td></tr>
+        <tr><td>第四间</td><td>G3</td><td><code>4,</code></td><td>低音 4（G）</td></tr>
+        <tr><td>第五线</td><td>A3</td><td><code>5,</code></td><td>低音 5（A）</td></tr>
+      </table>
+      <div class="tip">低音谱表主要给左手伴奏用。转简谱时，如果左手只是和弦伴奏，可以只写和弦根音或标记“左手分解和弦”，不必逐音转写。</div>
+    </div>
+  </section>
+
+  <!-- ================= ③ 简谱播放器 ================= -->
+  <section id="tab-player" class="panel">
+    <div class="card">
+      <h2>输入简谱，听效果</h2>
+      <textarea id="jpInput">1=D 4/4
+5  1'_ 2'_  3'  2'_ 1'_  |  7'  1'_ 2'_  7'  1'_ 7'_  |</textarea>
+      <div class="syntax">
+        <b>语法约定：</b>
+        <code>1</code>–<code>7</code> 音符，<code>0</code> 休止；
+        <code>'</code> 高八度，<code>,</code> 低八度（可叠）；
+        <code>-</code> 延长 1 拍，<code>_</code> 八分，<code>__</code> 十六分；
+        <code>.</code> 附点；<code>|</code> 小节线；<code>(1 2 3)</code> 三连音。
+      </div>
+      <div class="row">
+        <button class="btn primary" id="playBtn">▶ 播放</button>
+        <label style="font-size:13px;color:var(--muted)">BPM
+          <input id="bpmInput" type="number" value="90" min="40" max="200" style="width:64px;background:#0d1119;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 8px;font-size:13px;">
+        </label>
+        <button class="btn" id="presetBenou">载入《笨鸥》示范</button>
+        <button class="btn" id="presetStar">载入小星星</button>
+      </div>
+      <div style="margin-top:16px">
+        <div class="jp-line" id="jpOutput"></div>
+      </div>
+      <div class="hint" id="jpHint">播放时会高亮当前音符</div>
+    </div>
+    <div class="card">
+      <h2>转换口诀</h2>
+      <div class="tip" style="font-size:14px;line-height:2">
+        <b>第一步</b>：看谱号，确认高音还是低音谱表。<br>
+        <b>第二步</b>：看调号，确认 1 = 哪个音。《笨鸥》开头 <code>1=D</code>。<br>
+        <b>第三步</b>：看拍号，确认每小节几拍、什么音符算一拍。<br>
+        <b>第四步</b>：从左到右，把每个音符的“位置”翻译成“数字+高低音点”。<br>
+        <b>第五步</b>：把“符干/符尾”翻译成“横线/下划线/附点”。<br>
+        <b>第六步</b>：用 <code>|</code> 按原谱小节线分组，检查每小节拍数对不对。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ④ 《笨鸥》结构框架 ================= -->
+  <section id="tab-structure" class="panel">
+    <div class="card">
+      <h2>全曲结构一览</h2>
+      <table>
+        <tr><th>小节</th><th>调号</th><th>拍号</th><th>简谱头写法</th><th>力度</th><th>演奏要点</th></tr>
+        <tr><td>1–8</td><td>1=D</td><td>4/4</td><td><code>1=D 4/4 ♩=90</code></td><td>mp→f</td><td>主题，右手旋律 + 左手分解和弦</td></tr>
+        <tr><td>9–14</td><td>1=D</td><td>3/8、6/8、2/4 变化</td><td>每小节标 <code>3/8</code> 等</td><td>—</td><td>拍号频繁切换，先看拍号再读音符</td></tr>
+        <tr><td>15–32</td><td>1=D</td><td>3/8、2/4 交替</td><td>—</td><td>cresc./dim.</td><td>发展，双音增多，注意渐强渐弱</td></tr>
+        <tr><td>33–44</td><td>1=D</td><td>—</td><td>—</td><td>—</td><td>重音 &gt;、琶音、装饰音</td></tr>
+        <tr><td>45–56</td><td>1=D</td><td>—</td><td>—</td><td>mf→ff</td><td>高潮区，和弦密集，力度对比大</td></tr>
+        <tr><td>57–68</td><td>1=D</td><td>—</td><td>—</td><td>cresc.→f</td><td>十六分音符跑动，左手大跳</td></tr>
+        <tr><td>69–86</td><td>1=D</td><td>—</td><td>—</td><td>—</td><td>8va 高八度、反复记号</td></tr>
+        <tr><td>87–102</td><td>1=♭E</td><td>—</td><td><code>1=♭E</code></td><td>ff→mf</td><td>转调（3 个降号），结尾延长记号</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>第 1–2 小节高音声部 · 教学示范简谱</h2>
+      <div class="jp-line" style="margin-bottom:12px">
+        <span class="jp-note"><span class="jp-num">5</span></span>
+        <span class="jp-note eighth"><span class="jp-dot-top">•</span><span class="jp-num">1</span></span>
+        <span class="jp-note eighth"><span class="jp-dot-top">•</span><span class="jp-num">2</span></span>
+        <span class="jp-note"><span class="jp-dot-top">•</span><span class="jp-num">3</span></span>
+        <span class="jp-note eighth"><span class="jp-dot-top">•</span><span class="jp-num">2</span></span>
+        <span class="jp-note eighth"><span class="jp-dot-top">•</span><span class="jp-num">1</span></span>
+        <span style="color:#3a4560;font-size:22px;padding:0 4px">|</span>
+        <span class="jp-note"><span class="jp-dot-top">•</span><span class="jp-num">7</span></span>
+        <span class="jp-note eighth"><span class="jp-dot-top">•</span><span class="jp-num">1</span></span>
+        <span class="jp-note eighth"><span class="jp-dot-top">•</span><span class="jp-num">2</span></span>
+        <span class="jp-note"><span class="jp-dot-top">•</span><span class="jp-num">7</span></span>
+        <span class="jp-note eighth"><span class="jp-dot-top">•</span><span class="jp-num">1</span></span>
+        <span class="jp-note eighth"><span class="jp-dot-top">•</span><span class="jp-num">7</span></span>
+      </div>
+      <div class="tip" style="border-left:3px solid var(--gold);padding-left:12px">
+        <b>重要说明：</b>上面是依据《笨鸥》D 大调主题音型做的<b>教学示范</b>，用来说明“五线谱→简谱”怎么转，<b>并非对原谱的逐音精确转写</b>。原谱是钢琴双手谱，包含大量和弦与内声部；完整简谱建议对照原谱逐小节人工转写，或使用打谱软件辅助。
+      </div>
+      <div class="tip">
+        <b>怎么读这行示范：</b><br>
+        <code>5</code> = A4（第二间）；<code>1'</code> = 高音 1 = D5（第四线）；<code>2'</code> = E5（第四间）；<code>3'</code> = F♯5（第五线）；<code>7'</code> = C♯5（第三间，高音 7）。<br>
+        节奏：<code>5</code> 是四分音符（1 拍），<code>1'_ 2'_</code> 是两个八分音符（各 ½ 拍），<code>3'</code> 是四分音符。每小节刚好 4 拍。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>第 87 小节起的转调提醒</h2>
+      <div class="tip" style="font-size:14px;line-height:2">
+        第 87 小节调号变成 <b>三个降号</b>，转到了<b>降 E 大调</b>。简谱头要改写为 <code>1=♭E</code>。<br>
+        降 E 大调音阶：<b>1=♭E，2=F，3=G，4=♭A，5=♭B，6=C，7=D</b>。<br>
+        也就是说，同样的五线谱位置，在转调后对应的简谱数字会变。读谱时一定要先看调号。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ⑤ 方法与工具 ================= -->
+  <section id="tab-method" class="panel">
+    <div class="card">
+      <h2>为什么完整钢琴谱不适合“一键转简谱”？</h2>
+      <div class="tip" style="font-size:14px;line-height:2">
+        简谱擅长表达<b>单旋律</b>，而《笨鸥》是钢琴双手谱：右手旋律 + 左手伴奏，还有和弦、内声部、跨声部延音线、琶音、8va。这些在简谱里要么写不下，要么会非常拥挤。<br><br>
+        <b>实际做法：</b>先转<b>右手主旋律</b>，左手用“和弦标记”或“伴奏型说明”概括。比如第 1 小节左手是分解和弦，简谱里可以写成 <code>左手：D 大调分解和弦（1-5-3-5）</code>，而不必逐音转写。
+      </div>
+    </div>
+    <div class="card">
+      <h2>推荐工具与流程</h2>
+      <table>
+        <tr><th>工具</th><th>用途</th><th>说明</th></tr>
+        <tr><td><b>MuseScore</b></td><td>打谱 / 转调 / 播放</td><td>免费开源。可以把五线谱录进去，用“简谱插件”导出数字简谱；也可以直接看音符属性。</td></tr>
+        <tr><td><b>LilyPond</b></td><td>文本打谱</td><td>适合批量转换，有简谱模块（jianpu），但学习曲线较陡。</td></tr>
+        <tr><td><b>手机 App</b></td><td>拍照识谱</td><td>如“简谱助手”“一起练琴”等，部分支持五线谱转简谱，准确率视谱面清晰度而定。</td></tr>
+        <tr><td><b>人工转写</b></td><td>最准确</td><td>对着原谱逐小节写数字，配合本页播放器校验音高和节奏。</td></tr>
+      </table>
+      <div class="tip">
+        <b>我的建议流程：</b><br>
+        ① 先用 MuseScore 把《笨鸥》五线谱录入（或找 MIDI 导入）→ ② 只保留右手旋律 → ③ 用简谱插件导出 → ④ 对照原谱检查调号、拍号变化、延长记号 → ⑤ 用本页播放器试听校对。
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* =========================================================
+   工具
+   ========================================================= */
+const SVGNS='http://www.w3.org/2000/svg';
+const LG=14, SH=7, TOP=46;
+const JP_SEMI=[0,2,4,5,7,9,11];
+const JP_BASE=62; // D4 = 1
+const DEG=['C','D','E','F','G','A','B'];
+
+function E(tag,attrs,parent){
+  const n=document.createElementNS(SVGNS,tag);
+  if(attrs) for(const k in attrs) n.setAttribute(k,attrs[k]);
+  if(parent) parent.appendChild(n);
+  return n;
+}
+const yForStep = s => TOP + (8 - s) * SH;
+
+/* =========================================================
+   音频
+   ========================================================= */
+let audioCtx=null;
+function ensureAudio(){
+  if(!audioCtx){ const AC=window.AudioContext||window.webkitAudioContext; audioCtx=new AC(); }
+  if(audioCtx.state==='suspended') audioCtx.resume();
+}
+function playMidiAt(midi, when, dur, vol){
+  vol = vol || 0.26;
+  const f = 440 * Math.pow(2, (midi - 69) / 12);
+  const o1 = audioCtx.createOscillator();
+  const o2 = audioCtx.createOscillator();
+  const g2 = audioCtx.createGain();
+  const master = audioCtx.createGain();
+  o1.type='sine'; o1.frequency.value=f;
+  o2.type='triangle'; o2.frequency.value=f*2;
+  g2.gain.value=0.2;
+  o1.connect(master); o2.connect(g2); g2.connect(master);
+  master.gain.setValueAtTime(0.0001, when);
+  master.gain.linearRampToValueAtTime(vol, when+0.015);
+  master.gain.exponentialRampToValueAtTime(0.0008, when+dur);
+  master.connect(audioCtx.destination);
+  o1.start(when); o2.start(when);
+  o1.stop(when+dur+0.05); o2.stop(when+dur+0.05);
+}
+function playMidiNow(midi, dur, vol){
+  ensureAudio();
+  playMidiAt(midi, audioCtx.currentTime + 0.01, dur || 0.6, vol);
+}
+
+/* =========================================================
+   ① 简谱速成
+   ========================================================= */
+// 数字卡片
+(function(){
+  const grid = document.getElementById('numGrid');
+  const hint = document.getElementById('numHint');
+  const names = ['do','re','mi','fa','sol','la','si'];
+  for(let i=1; i<=7; i++){
+    const cell = document.createElement('div');
+    cell.className = 'sym';
+    cell.innerHTML = `<div class="ic" style="font-size:26px">${i}</div>
+      <div class="nm">${names[i-1]}</div>
+      <div class="loc">${['D','E','F♯','G','A','B','C♯'][i-1]}</div>`;
+    cell.onclick = () => {
+      const midi = JP_BASE + JP_SEMI[i-1];
+      playMidiNow(midi, 0.6);
+      hint.innerHTML = `<b>${i}</b>（${names[i-1]}）= ${['D','E','F♯','G','A','B','C♯'][i-1]}，在 D 大调里唱第 ${i} 级`;
+    };
+    grid.appendChild(cell);
+  }
+})();
+
+// 高低音卡片
+(function(){
+  const grid = document.getElementById('octGrid');
+  const hint = document.getElementById('octHint');
+  const items = [
+    {label:'1̣̣', oct:-2, desc:'倍低音 1 = D2'},
+    {label:'1̣', oct:-1, desc:'低音 1 = D3'},
+    {label:'1', oct:0, desc:'中音 1 = D4'},
+    {label:'1̇', oct:1, desc:'高音 1 = D5'},
+    {label:'1̈', oct:2, desc:'倍高音 1 = D6'}
+  ];
+  items.forEach(it => {
+    const cell = document.createElement('div');
+    cell.className = 'sym';
+    cell.innerHTML = `<div class="ic" style="font-size:26px">${it.label}</div>
+      <div class="nm">${it.desc.split('=')[0].trim()}</div>
+      <div class="loc">${it.desc.split('=')[1].trim()}</div>`;
+    cell.onclick = () => {
+      const midi = JP_BASE + it.oct * 12;
+      playMidiNow(midi, 0.6);
+      hint.innerHTML = `<b>${it.label}</b>：${it.desc}`;
+    };
+    grid.appendChild(cell);
+  });
+})();
+
+// 时值卡片
+(function(){
+  const grid = document.getElementById('durGrid');
+  const hint = document.getElementById('durHint');
+  const items = [
+    {label:'1', desc:'四分音符 · 1 拍', dur:1, beats:1},
+    {label:'1-', desc:'二分音符 · 2 拍', dur:2, beats:2},
+    {label:'1---', desc:'全音符 · 4 拍', dur:4, beats:4},
+    {label:'1_', desc:'八分音符 · ½ 拍', dur:0.5, beats:0.5},
+    {label:'1__', desc:'十六分音符 · ¼ 拍', dur:0.25, beats:0.25},
+    {label:'1.', desc:'附点四分 · 1.5 拍', dur:1.5, beats:1.5},
+    {label:'0', desc:'四分休止 · 停 1 拍', dur:1, beats:1, rest:true}
+  ];
+  items.forEach(it => {
+    const cell = document.createElement('div');
+    cell.className = 'sym';
+    cell.innerHTML = `<div class="ic" style="font-size:22px;font-family:ui-monospace,monospace">${it.label}</div>
+      <div class="nm">${it.desc.split('·')[0].trim()}</div>
+      <div class="loc">${it.desc.split('·')[1] ? it.desc.split('·')[1].trim() : ''}</div>`;
+    cell.onclick = () => {
+      if(!it.rest) playMidiNow(62, it.dur * 0.9);
+      hint.innerHTML = `<b>${it.label}</b>：${it.desc}`;
+      if(it.rest){
+        setTimeout(() => {
+          // 休止符用视觉反馈
+          cell.animate([{background:'rgba(79,209,197,.2)'},{background:'var(--card2)'}],{duration:600});
+        }, 10);
+      }
+    };
+    grid.appendChild(cell);
+  });
+})();
+
+/* =========================================================
+   ② 五线谱对照 SVG
+   ========================================================= */
+(function(){
+  const svg = document.getElementById('mapSvg');
+  const hint = document.getElementById('mapHint');
+  svg.innerHTML = '';
+
+  const x1 = 20, x2 = 340;
+  const g = E('g', {}, svg);
+
+  // 五条线
+  for(let i=0; i<5; i++){
+    const y = yForStep(8 - 2*i);
+    E('line',{x1,y1:y,x2,y2:y,stroke:'#5d6a88','stroke-width':1.6,'stroke-linecap':'round'},g);
+  }
+  E('line',{x1,y1:yForStep(8),x2:x1,y2:yForStep(0),stroke:'#5d6a88','stroke-width':1.6},g);
+
+  // 谱号
+  const t = E('text',{x:x1+26,y:yForStep(2)+10,'font-size':34,fill:'#c7d3ee',
+    'text-anchor':'middle','font-family':"'Bravura','Noto Music','Segoe UI Symbol',serif"},g);
+  t.textContent = '𝄞';
+
+  // 调号 两个升号
+  E('text',{x:68,y:yForStep(5)-2,'font-size':16,fill:'#f5c451'},g).textContent='♯';
+  E('text',{x:82,y:yForStep(3)-2,'font-size':16,fill:'#f5c451'},g).textContent='♯';
+
+  // 对照数据：step -> 简谱
+  const map = {
+    0: {jp:'2', name:'E4'},
+    1: {jp:'3', name:'F♯4'},
+    2: {jp:'4', name:'G4'},
+    3: {jp:'5', name:'A4'},
+    4: {jp:'6', name:'B4'},
+    5: {jp:'7', name:'C♯5'},
+    6: {jp:"1'", name:'D5'},
+    7: {jp:"2'", name:'E5'},
+    8: {jp:"3'", name:'F♯5'},
+    9: {jp:"4'", name:'G5'},
+    10:{jp:"5'", name:'A5'}
+  };
+
+  // 高亮条
+  const hl = E('rect',{x:x1,y:0,width:x2-x1,height:14,fill:'#4fd1c5',opacity:0,rx:3},svg);
+
+  // 绘制所有位置的简谱标签
+  Object.keys(map).forEach(k => {
+    const step = parseInt(k);
+    const y = yForStep(step);
+    const item = map[step];
+    // 简谱文字
+    const text = E('text',{
+      x: 270, y: y + 5,
+      'text-anchor':'middle', 'font-size':16, 'font-weight':700,
+      fill:'#8b98b5', 'font-family':'ui-monospace,monospace'
+    }, g);
+    text.textContent = item.jp;
+    // 音名小字
+    const nameText = E('text',{
+      x: 310, y: y + 4,
+      'text-anchor':'middle', 'font-size':10,
+      fill:'#5d6a88'
+    }, g);
+    nameText.textContent = item.name;
+  });
+
+  // 交互
+  function move(ev){
+    const pt = svg.createSVGPoint();
+    pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    if(p.x < x1 || p.x > x2 || p.y < yForStep(8)-7 || p.y > yForStep(0)+7){
+      hl.setAttribute('opacity', 0);
+      hint.innerHTML = '鼠标悬停到五线谱的线或间上，显示对应的简谱数字';
+      return;
+    }
+    let step = Math.round((yForStep(0) - p.y) / SH);
+    step = Math.max(0, Math.min(10, step));
+    if(!map[step]) return;
+    hl.setAttribute('y', yForStep(step) - 7);
+    hl.setAttribute('opacity', 0.16);
+    const item = map[step];
+    const isLine = step % 2 === 0;
+    const num = isLine ? (step/2 + 1) : ((step+1)/2);
+    hint.innerHTML = `${isLine?'第 '+num+' 线':'第 '+num+' 间'} · 音名 <b>${item.name}</b> · 简谱 <b>${item.jp}</b>`;
+  }
+  svg.addEventListener('pointermove', move);
+  svg.addEventListener('pointerleave', () => {
+    hl.setAttribute('opacity', 0);
+    hint.innerHTML = '鼠标悬停到五线谱的线或间上，显示对应的简谱数字';
+  });
+  // 点击播放
+  svg.addEventListener('pointerdown', ev => {
+    const pt = svg.createSVGPoint();
+    pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    let step = Math.round((yForStep(0) - p.y) / SH);
+    step = Math.max(0, Math.min(10, step));
+    if(map[step]){
+      // 计算 midi
+      const oct = step <= 5 ? 0 : 1;
+      const semi = JP_SEMI[(step <= 5 ? [1,2,3,4,5,6,6] : [0,1,2,3,4])[step]];
+      // 简化：直接用五线谱位置算 midi
+      const baseStepMidi = {0:64,1:66,2:67,3:69,4:71,5:73,6:74,7:76,8:78,9:79,10:81};
+      playMidiNow(baseStepMidi[step], 0.6);
+    }
+  });
+})();
+
+/* =========================================================
+   ③ 简谱播放器
+   ========================================================= */
+function parseNoteToken(token){
+  const m = token.match(/^([0-7])([',]*)([-_.]*)$/);
+  if(!m) return null;
+  const num = parseInt(m[1], 10);
+  let oct = 0;
+  for(const ch of m[2]) oct += (ch === "'" ? 1 : -1);
+  const dm = m[3];
+  let dur = 1;
+  if(dm.indexOf('_') >= 0){
+    const n = dm.split('_').length - 1;
+    dur = 1 / Math.pow(2, n);
+  } else if(dm.indexOf('-') >= 0){
+    const n = dm.split('-').length - 1;
+    dur = 1 + n;
+  }
+  if(dm.indexOf('.') >= 0) dur *= 1.5;
+  let midi = null;
+  if(num > 0) midi = JP_BASE + JP_SEMI[num-1] + oct * 12;
+  return { num, oct, dur, midi, dotted: dm.indexOf('.') >= 0, raw: token };
+}
+
+function tokenizeJianpu(text){
+  text = text.replace(/\/\/[^\n]*/g, '');
+  const raw = text.split(/\s+/).filter(Boolean);
+  const result = [];
+  let i = 0;
+  while(i < raw.length){
+    const t = raw[i];
+    if(t === '|' || t === '||'){ result.push({ bar: true }); i++; continue; }
+    if(t.startsWith('(')){
+      let inner = [];
+      let cur = t.slice(1);
+      while(true){
+        if(cur.endsWith(')')){
+          if(cur.slice(0, -1)) inner.push(cur.slice(0, -1));
+          break;
+        }
+        if(cur) inner.push(cur);
+        i++;
+        cur = raw[i] || '';
+        if(i >= raw.length) break;
+      }
+      const notes = inner.map(parseNoteToken).filter(Boolean);
+      const each = 2/3;
+      notes.forEach(n => { n.dur = each; n.triplet = true; });
+      result.push(...notes);
+    } else {
+      const n = parseNoteToken(t);
+      if(n) result.push(n);
+    }
+    i++;
+  }
+  return result;
+}
+
+function renderJianpu(notes){
+  const out = document.getElementById('jpOutput');
+  out.innerHTML = '';
+  let slot = 0;
+  notes.forEach(n => {
+    if(n.bar){
+      const b = document.createElement('span');
+      b.style.cssText = 'color:#3a4560;font-size:22px;padding:0 4px;align-self:center';
+      b.textContent = '|';
+      out.appendChild(b);
+      return;
+    }
+    const el = document.createElement('span');
+    el.className = 'jp-note';
+    el.dataset.slot = slot++;
+    if(n.dur === 0.5) el.classList.add('eighth');
+    else if(n.dur === 0.25) el.classList.add('sixteenth');
+    else if(n.dur === 0.125) el.classList.add('thirtysecond');
+
+    let html = '';
+    if(n.oct > 0) html += `<span class="jp-dot-top">${'•'.repeat(n.oct)}</span>`;
+    html += `<span class="jp-num">${n.num}</span>`;
+    if(n.oct < 0) html += `<span class="jp-dot-bot">${'•'.repeat(-n.oct)}</span>`;
+    if(n.dotted) html += `<span class="jp-dot-mark">·</span>`;
+    if(n.dur >= 2) html += `<span class="jp-dash">${'-'.repeat(n.dur - 1)}</span>`;
+    el.innerHTML = html;
+    out.appendChild(el);
+  });
+}
+
+let playing = false;
+function playJianpu(){
+  const input = document.getElementById('jpInput').value;
+  const notes = tokenizeJianpu(input);
+  if(!notes.length){ document.getElementById('jpHint').textContent = '没有可解析的音符，检查一下语法'; return; }
+  renderJianpu(notes);
+  if(playing) return;
+  ensureAudio();
+  playing = true;
+
+  const bpm = parseInt(document.getElementById('bpmInput').value) || 90;
+  const beat = 60 / bpm;
+  let t = audioCtx.currentTime + 0.15;
+  const start = t;
+  const timeline = [];
+  let slot = 0;
+  let totalBeats = 0;
+
+  notes.forEach(n => {
+    if(n.bar) return;
+    const dur = n.dur * beat;
+    if(n.midi !== null) playMidiAt(n.midi, t, dur * 0.85, 0.26);
+    timeline.push({ slot, start: t - start, dur });
+    slot++;
+    t += dur;
+    totalBeats += n.dur;
+  });
+
+  const total = t - start;
+  const spanMap = {};
+  document.querySelectorAll('#jpOutput .jp-note').forEach(s => {
+    spanMap[s.dataset.slot] = s;
+  });
+
+  const wallStart = performance.now();
+  function tick(){
+    if(!playing) return;
+    const elapsed = (performance.now() - wallStart) / 1000;
+    if(elapsed > total + 0.4){
+      playing = false;
+      Object.values(spanMap).forEach(s => s.classList.remove('playing'));
+      document.getElementById('jpHint').textContent = '播放结束';
+      return;
+    }
+    let active = null;
+    for(let i = 0; i < timeline.length; i++){
+      if(elapsed >= timeline[i].start) active = timeline[i].slot;
+      else break;
+    }
+    Object.keys(spanMap).forEach(k => {
+      spanMap[k].classList.toggle('playing', parseInt(k) === active);
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  setTimeout(() => {
+    playing = false;
+    Object.values(spanMap).forEach(s => s.classList.remove('playing'));
+  }, (total + 0.6) * 1000);
+
+  document.getElementById('jpHint').textContent = `播放中 · ${notes.filter(n=>!n.bar).length} 个音符 · 总时长 ${totalBeats} 拍`;
+}
+
+document.getElementById('playBtn').onclick = playJianpu;
+document.getElementById('presetBenou').onclick = () => {
+  document.getElementById('jpInput').value = 
+`1=D 4/4
+5  1'_ 2'_  3'  2'_ 1'_  |  7'  1'_ 2'_  7'  1'_ 7'_  |`;
+  document.getElementById('jpHint').textContent = '已载入《笨鸥》第 1–2 小节教学示范';
+};
+document.getElementById('presetStar').onclick = () => {
+  document.getElementById('jpInput').value = 
+`1 1 5 5 6 6 5- | 4 4 3 3 2 2 1- |`;
+  document.getElementById('jpHint').textContent = '已载入《小星星》片段';
+};
+
+/* =========================================================
+   Tab 切换
+   ========================================================= */
+document.querySelectorAll('.tabs button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# GitHub Pages 不读取 _headers（该格式是 Cloudflare Pages/Netlify 的自定义头文件），
+# 但契约把本文件列为部署静态件：保留作为未来迁移到支持 _headers 的托管平台的
+# 头部配置基线。当前部署目标 GitHub Pages 的安全头在其平台侧不暴露配置。
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

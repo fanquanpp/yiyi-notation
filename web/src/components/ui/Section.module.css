@@ -1,0 +1,27 @@
+/* 内容区块：无外框（容器感由使用者决定），标题走区块档 clamp */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.head {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--pg-font-hand);
+  font-size: clamp(36px, 4.6vw, 60px);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--pg-ink);
+}
+
+.aside {
+  color: var(--pg-sub);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}

@@ -1,0 +1,42 @@
+/* 教程页共用排版：章节卡、小节标题、正文 */
+.card {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 20px;
+  background-color: var(--pg-card);
+  border: 1px solid var(--pg-line);
+}
+
+.summary {
+  margin: 0;
+  padding-bottom: 12px;
+  color: var(--pg-sub);
+  border-bottom: 1px solid var(--pg-line);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--pg-ink);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.body {
+  margin: 0;
+  line-height: 1.9;
+  color: var(--pg-ink);
+}
+
+.pending {
+  margin: 0;
+  color: var(--pg-sub);
+  font-size: 12.5px;
+}

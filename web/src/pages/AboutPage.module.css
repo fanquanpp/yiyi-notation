@@ -1,0 +1,13 @@
+/* 关于页：正文排版 */
+.prose {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.prose p {
+  margin: 0;
+  line-height: 1.9;
+  color: var(--pg-ink);
+}

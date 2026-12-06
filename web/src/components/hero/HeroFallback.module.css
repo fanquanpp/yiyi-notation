@@ -1,0 +1,64 @@
+/*
+ * HeroFallback.module.css —— 静态降级主视觉样式。
+ * 直角 1px 描边容器（契约 §9.3），无渐变无光晕（stylelint 机器检查）。
+ */
+
+.wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 300px;
+  padding: clamp(16px, 3vw, 48px);
+  border: 1px solid var(--pg-line);
+  background: var(--pg-card);
+}
+
+.svg {
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+}
+
+/* 线条颜色随主题令牌走，强调层用 accent。 */
+.line {
+  stroke: var(--pg-sub);
+  stroke-width: 1.5;
+  fill: none;
+}
+
+.brace {
+  stroke: var(--pg-sub);
+  stroke-width: 2;
+  fill: none;
+}
+
+.clef {
+  stroke: var(--pg-accent);
+  stroke-width: 4;
+  fill: none;
+}
+
+.clef circle {
+  fill: var(--pg-accent);
+  stroke: none;
+}
+
+.note ellipse {
+  fill: var(--pg-ink);
+}
+
+.stem {
+  stroke: var(--pg-ink);
+  stroke-width: 2.5;
+}
+
+.caption {
+  margin: 12px 0 0;
+  font-size: clamp(10px, 1.4dvh, 12px);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--pg-sub);
+}

@@ -1,0 +1,69 @@
+/* 简谱谱面容器：直角 1px 描边（契约 9.3 卡片标准模板），无圆角无渐变 */
+.frame {
+  overflow-x: auto;
+  padding: 16px;
+  border: 1px solid var(--pg-line, #cfe2ee);
+  border-radius: 0;
+  background: var(--pg-card, #f8fbfd);
+  color: var(--pg-ink, #16283b);
+  line-height: 1;
+}
+
+/* SVG 内文字（数字/歌词/记号）：沿用正文字体，简谱数字加粗提辨识 */
+.frame svg text {
+  font-family: var(--pg-font-body, 'Noto Sans SC Variable', sans-serif);
+  fill: currentcolor;
+}
+
+.frame .jianpu-digit {
+  font-weight: 600;
+  font-size: 24px;
+}
+
+.frame .jianpu-header-text {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  fill: var(--pg-sub, #5f8ba3);
+}
+
+.frame .jianpu-accidental-glyph,
+.frame .jianpu-artic-glyph,
+.frame .jianpu-tuplet-bracket {
+  font-size: 13px;
+  fill: var(--pg-sub, #5f8ba3);
+}
+
+.frame .jianpu-lyric-text {
+  font-size: 12.5px;
+  fill: var(--pg-sub, #5f8ba3);
+}
+
+/* 可交互音符：焦点可见（键盘可达门禁），悬停只提亮 */
+.frame g.jianpu-note {
+  outline: none;
+  cursor: pointer;
+}
+
+.frame g.jianpu-note:focus-visible {
+  outline: 1px solid var(--pg-accent, #2e9ccb);
+}
+
+/* 高亮态：只靠文字亮度与描边（禁令 9.1/9.2：无发光无背景填充） */
+.frame g.is-highlight .jianpu-digit {
+  fill: var(--pg-accent, #2e9ccb);
+  font-weight: 700;
+}
+
+.frame g.is-highlight .jianpu-beam line {
+  stroke: var(--pg-accent, #2e9ccb);
+}
+
+.frame g.jianpu-note:hover .jianpu-digit {
+  fill: var(--pg-accent, #2e9ccb);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    scroll-behavior: auto;
+  }
+}

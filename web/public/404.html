@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#ebf1f4" />
+    <title>依依相音</title>
+    <script>
+      // 主题引导：与 index.html 同款（首帧前写 data-theme，防闪白）。
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('yiyi-notation-theme')
+          var dark =
+            stored === 'dark' ||
+            (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
+    <script>
+      // GitHub Pages SPA 回退机制：404.html 被任意未知路径触发。
+      // 把「路径 + 查询串」编码进 hash 后整页跳到 /yiyi-notation/ 的首页，
+      // 由 SPA 路由接管还原地址。跳转前把本次请求地址写进 sessionStorage，
+      // 若已处理过同一地址则直接停在 404 页，防止循环重定向。
+      ;(function () {
+        try {
+          var KEY = 'yiyi-notation-404-redirect'
+          var target = location.pathname + location.search + location.hash
+          if (sessionStorage.getItem(KEY) === target) {
+            sessionStorage.removeItem(KEY)
+            // 已经回退过一次：不再跳转，显示静态提示
+            document.addEventListener('DOMContentLoaded', function () {
+              var el = document.getElementById('static-404-note')
+              if (el) el.hidden = false
+            })
+            return
+          }
+          sessionStorage.setItem(KEY, target)
+          // /yiyi-notation/<subpath>/… → /yiyi-notation/#/<subpath>/…（去掉 base 前缀）
+          var base = '/yiyi-notation/'
+          var sub = ''
+          if (location.pathname.indexOf(base) === 0) {
+            sub = location.pathname.slice(base.length)
+          }
+          location.replace(base + '#' + sub + location.search)
+        } catch (e) {
+          location.replace('/yiyi-notation/')
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <p id="static-404-note" hidden style="margin: 24px; font-family: sans-serif">
+      页面不存在。若未自动跳转，请访问 <a href="/yiyi-notation/">站点首页</a>。
+    </p>
+    <!-- 不加载 SPA 模块脚本：本页职责只是回退跳板；上面的 static-404-note 兜底提示 -->
+  </body>
+</html>

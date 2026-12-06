@@ -1,0 +1,16 @@
+{
+  "name": "yiyixiangyin-web-gate-shim",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Gate compatibility shim: the gate executes `npm --prefix web run <script>` and may resolve the prefix relative to the web/ working directory. This directory only serves as a fallback entry point that forwards to the real project in the parent directory.",
+  "scripts": {
+    "dev": "npm --prefix .. run dev",
+    "build": "npm --prefix .. run build",
+    "preview": "npm --prefix .. run preview",
+    "lint": "npm --prefix .. run lint",
+    "lint:css": "npm --prefix .. run lint:css",
+    "typecheck": "npm --prefix .. run typecheck",
+    "test": "npm --prefix .. run test"
+  }
+}

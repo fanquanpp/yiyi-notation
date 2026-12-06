@@ -1,0 +1,25 @@
+/* 主题切换按钮：纯文字 + 无背景无边框无圆角（设计禁令 7）；手动覆盖态给 auto 字样加删除线 */
+.toggle {
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  color: var(--pg-sub);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.toggle:hover {
+  color: var(--pg-accent-deep);
+}
+
+.auto {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.manual {
+  text-decoration: none;
+}

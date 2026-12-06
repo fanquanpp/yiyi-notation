@@ -1,0 +1,23 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "ignoreFiles": ["docs/**", "资料参考/**", "dist/**", "coverage/**", "**/.mimosa/**"],
+  "rules": {
+    "at-rule-no-unknown": [true, { "ignoreAtRules": ["value"] }],
+    "selector-pseudo-class-no-unknown": [true, { "ignorePseudoClasses": ["global", "local"] }],
+    "selector-class-pattern": [
+      "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*|[a-z][a-zA-Z0-9]*)$",
+      { "message": "类名须为短横线或小驼峰写法" }
+    ],
+    "function-disallowed-list": [
+      "linear-gradient",
+      "radial-gradient",
+      "conic-gradient",
+      "repeating-linear-gradient",
+      "repeating-radial-gradient",
+      "repeating-conic-gradient"
+    ],
+    "declaration-property-value-disallowed-list": {
+      "/^border.*radius$/": ["/[1-9]/"]
+    }
+  }
+}

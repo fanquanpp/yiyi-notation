@@ -1,0 +1,109 @@
+/* 站点外壳：固定顶栏 + 纵向 flex 布局（footer 贴底），直角零圆角 */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  color: var(--pg-ink);
+  background-color: var(--pg-bg);
+}
+
+/* 键盘跳转链接：平时视觉隐藏，聚焦时出现（直角 1px 描边容器） */
+.skipLink {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  z-index: 60;
+  padding: 8px 14px;
+  color: var(--pg-ink);
+  background-color: var(--pg-card);
+  border: 1px solid var(--pg-accent);
+  font-size: 12px;
+  transform: translateY(-120%);
+}
+
+.skipLink:focus-visible {
+  transform: translateY(0);
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 50;
+  background-color: var(--pg-bg);
+  border-bottom: 1px solid var(--pg-line);
+}
+
+.headerInner {
+  display: flex;
+  gap: clamp(14px, 2.4vw, 32px);
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1280px;
+  padding: 10px clamp(16px, 3vw, 48px);
+  margin: 0 auto;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px clamp(10px, 1.6vw, 22px);
+  align-items: center;
+  justify-content: center;
+}
+
+/* 纯文字导航：无背景无边框无圆角；强调态 = 亮度变化 + 下划线文本装饰 */
+.navLink {
+  padding: 6px 0;
+  color: var(--pg-sub);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.navLink:hover {
+  /* 文字色用 accent-deep：#2e9ccb 作 13px 文字仅 2.7-3.0:1，不满足 WCAG 1.4.3 */
+  color: var(--pg-accent-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.navLinkActive {
+  color: var(--pg-accent-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.headerSide {
+  display: flex;
+  align-items: center;
+}
+
+.main {
+  flex: 1 1 auto;
+
+  /* 让开固定顶栏 */
+  padding-top: 76px;
+}
+
+@media (width <= 860px) {
+  .headerInner {
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  /* 390px 视口实测 header 高度 215px（六路由一致）；padding 需 ≥ 高度才不遮首屏标题 */
+  .main {
+    padding-top: 224px;
+  }
+
+  /* scroll-padding-top 的全局规则在 src/styles/global.css（≤860px 断点 230px） */
+}

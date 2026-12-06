@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五线谱读谱 · 交互式教程</title>
+<style>
+:root{
+  --bg:#0d1017; --card:#161b26; --card2:#1d2331; --line:#2a3244;
+  --text:#e6ecf8; --muted:#8b98b5;
+  --accent:#4fd1c5; --accent2:#7c9cff;
+  --good:#4ade80; --bad:#f87171;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:radial-gradient(1200px 700px at 20% -10%, #1b2436 0%, #0d1017 55%);
+  color:var(--text); min-height:100vh; padding:26px 16px 70px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;}
+h1{font-size:26px;margin:0 0 6px;font-weight:700;letter-spacing:.5px;}
+.sub{color:var(--muted);font-size:14px;margin:0 0 22px;}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.tabs button{
+  background:var(--card);border:1px solid var(--line);color:var(--muted);
+  padding:9px 16px;border-radius:10px;cursor:pointer;font-size:14px;
+  transition:.2s;font-weight:500;font-family:inherit;
+}
+.tabs button:hover{color:var(--text);border-color:#3a4560;}
+.tabs button.active{
+  background:linear-gradient(135deg,#4fd1c5,#3b9ede);color:#06121a;
+  border-color:transparent;font-weight:700;
+}
+.panel{display:none;}
+.panel.active{display:block;animation:fadeUp .35s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:20px;margin-bottom:16px;
+}
+.card h2{font-size:15px;margin:0 0 14px;font-weight:600;color:var(--accent);letter-spacing:.5px;}
+svg.staff{
+  width:100%;height:auto;display:block;
+  background:linear-gradient(180deg,#121722,#171d2a);
+  border-radius:12px;touch-action:none;
+}
+.hint{margin-top:12px;font-size:14px;color:var(--muted);min-height:22px;text-align:center;}
+.hint b{color:var(--accent);}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:14px;}
+.btn{
+  background:var(--card2);border:1px solid var(--line);color:var(--text);
+  padding:10px 18px;border-radius:10px;cursor:pointer;font-size:14px;
+  transition:.15s;font-family:inherit;
+}
+.btn:hover{background:#242c3d;}
+.btn:active{transform:scale(.97);}
+.btn.primary{background:linear-gradient(135deg,#4fd1c5,#38bdf8);color:#06121a;border:none;font-weight:700;}
+.btn.active{background:linear-gradient(135deg,#4fd1c5,#38bdf8);color:#06121a;border-color:transparent;font-weight:700;}
+
+/* 音符信息 */
+.info{display:flex;gap:26px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap;}
+.info .main{font-size:44px;font-weight:800;line-height:1;color:var(--accent);}
+.info .item{text-align:center;}
+.info .item .lbl{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.info .item .val{font-size:20px;font-weight:600;margin-top:3px;}
+
+/* 答题 */
+.answers{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:18px;}
+.answers button{
+  padding:15px 0;font-size:17px;font-weight:700;border-radius:12px;
+  background:var(--card2);border:1px solid var(--line);color:var(--text);
+  cursor:pointer;transition:.15s;font-family:inherit;
+}
+.answers button:hover{background:#2a3346;transform:translateY(-2px);}
+.answers button.ok{background:#0e3d24;border-color:var(--good);color:var(--good);}
+.answers button.bad{background:#43181c;border-color:var(--bad);color:var(--bad);}
+.stats{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap;}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 18px;text-align:center;min-width:88px;}
+.stat .v{font-size:20px;font-weight:700;color:var(--accent);}
+.stat .k{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:.5px;}
+
+/* 时值卡 */
+.rhythm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;}
+.rhythm-cell{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;transition:.2s;}
+.rhythm-cell:hover{border-color:var(--accent);transform:translateY(-3px);}
+.rhythm-cell .nm{font-size:14px;font-weight:600;margin-top:6px;}
+.rhythm-cell .bt{font-size:12px;color:var(--muted);margin-top:2px;}
+
+.tip{font-size:13px;color:var(--muted);line-height:1.75;margin-top:14px;}
+.tip code{background:var(--card2);padding:1px 6px;border-radius:5px;color:var(--accent);font-size:12px;}
+
+@media (max-width:600px){
+  .answers{grid-template-columns:repeat(4,1fr);}
+  .info{gap:16px;}
+  .info .main{font-size:34px;}
+  h1{font-size:21px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎵 五线谱读谱 · 交互式教程</h1>
+  <p class="sub">点一点，听一听，把音符变成肌肉记忆</p>
+
+  <nav class="tabs">
+    <button data-tab="basics" class="active">① 谱表结构</button>
+    <button data-tab="explore">② 音符地图</button>
+    <button data-tab="drill">③ 识谱练习</button>
+    <button data-tab="rhythm">④ 音符时值</button>
+  </nav>
+
+  <!-- ========== 面板 1 ========== -->
+  <section id="tab-basics" class="panel active">
+    <div class="card">
+      <h2>把鼠标移到五线谱上</h2>
+      <svg id="basicsSvg" class="staff" viewBox="0 0 340 180"></svg>
+      <div class="hint" id="basicsHint">移动鼠标，看看每条线、每个间叫什么</div>
+      <div class="tip">
+        五线谱由 <b>5 条线</b> 和它们之间的 <b>4 个间</b> 组成，一共 9 个音高位置。<br>
+        线从下往上数：第一线、第二线……第五线；间也是从下往上数。<br>
+        谱号决定了这些位置分别代表什么音——最常用的是 <b>高音谱号</b>（G 谱号）和 <b>低音谱号</b>（F 谱号）。
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 面板 2 ========== -->
+  <section id="tab-explore" class="panel">
+    <div class="card">
+      <h2>音符地图</h2>
+      <div class="row" style="margin-top:0;margin-bottom:14px;">
+        <button class="btn active" id="clefTreble">高音谱号 𝄞</button>
+        <button class="btn" id="clefBass">低音谱号 𝄢</button>
+      </div>
+      <svg id="exploreSvg" class="staff" viewBox="0 0 340 180"></svg>
+      <div class="info">
+        <div class="item"><div class="lbl">音名</div><div class="main" id="expName">E</div></div>
+        <div class="item"><div class="lbl">唱名</div><div class="val" id="expSolfa">mi</div></div>
+        <div class="item"><div class="lbl">完整音名</div><div class="val" id="expFull">E4</div></div>
+        <div class="item"><div class="lbl">频率</div><div class="val" id="expFreq">329.6 Hz</div></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="prevNote">◀ 低</button>
+        <button class="btn primary" id="playNote">🔊 播放</button>
+        <button class="btn" id="nextNote">高 ▶</button>
+      </div>
+      <div class="tip">也可以用键盘 <code>↑</code> <code>↓</code> 移动音符。想想看：高音谱号的第二线为什么是 G？因为高音谱号又叫 <b>G 谱号</b>，它的圈圈正好绕在第二线上。</div>
+    </div>
+    <div class="card">
+      <h2>钢琴键盘对照</h2>
+      <svg id="keyboardSvg" class="staff" viewBox="0 0 400 110" style="background:transparent;"></svg>
+    </div>
+  </section>
+
+  <!-- ========== 面板 3 ========== -->
+  <section id="tab-drill" class="panel">
+    <div class="card">
+      <h2>这个音符叫什么？</h2>
+      <svg id="drillSvg" class="staff" viewBox="0 0 340 180"></svg>
+      <div class="answers" id="drillAnswers">
+        <button data-name="C">C</button>
+        <button data-name="D">D</button>
+        <button data-name="E">E</button>
+        <button data-name="F">F</button>
+        <button data-name="G">G</button>
+        <button data-name="A">A</button>
+        <button data-name="B">B</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="v" id="stRight">0</div><div class="k">答对</div></div>
+        <div class="stat"><div class="v" id="stAcc">—</div><div class="k">正确率</div></div>
+        <div class="stat"><div class="v" id="stStreak">0</div><div class="k">连击</div></div>
+        <div class="stat"><div class="v" id="stBest">0</div><div class="k">最佳连击</div></div>
+      </div>
+      <div class="tip">答对会播放这个音的音高。刚开始可以慢慢数：第一线 E、第一间 F、第二线 G……熟练之后就是条件反射了。</div>
+    </div>
+  </section>
+
+  <!-- ========== 面板 4 ========== -->
+  <section id="tab-rhythm" class="panel">
+    <div class="card">
+      <h2>音符时值（点一下听听）</h2>
+      <div class="rhythm-grid" id="rhythmGrid"></div>
+      <div class="tip">
+        <b>符头</b> 决定音高，<b>符干和符尾</b> 决定时值：符尾越多，音符越短。<br>
+        以四分音符为 1 拍：全音符 = 4 拍，二分音符 = 2 拍，八分音符 = ½ 拍，十六分音符 = ¼ 拍。<br>
+        记住口诀：<b>空心没有尾巴最长，实心加尾巴越来越短</b>。
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* =========================================================
+   基础常量与工具
+   ========================================================= */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const LG = 14, SH = 7, TOP = 46;      // 线间距 / 半格 / 顶线 y
+const STAFF_X1 = 14, STAFF_X2 = 326;
+const NOTE_X = 195;
+
+const DEG   = ['C','D','E','F','G','A','B'];
+const SEMI  = [0,2,4,5,7,9,11];
+const SOLF  = ['do','re','mi','fa','sol','la','si'];
+const BASE  = { treble: 4*7+2, bass: 2*7+4 };   // 高音谱 step0 = E4, 低音谱 step0 = G2
+
+const CLEF_FONT = "'Bravura','Noto Music','Segoe UI Symbol','Apple Symbols','Symbola','DejaVu Sans',serif";
+const CLEF_CHAR = { treble:'\uD834\uDD1E', bass:'\uD834\uDD22' };
+const CLEF_SPAN = { treble:[-1.4, 9.6], bass:[2.0, 8.0] };
+
+const yForStep = s => TOP + (8 - s) * SH;
+const randInt  = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+
+function E(tag, attrs, parent){
+  const n = document.createElementNS(SVGNS, tag);
+  if (attrs) for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+/* step → 音名信息 */
+function stepToNote(step, clef){
+  const t = BASE[clef] + step;
+  const oct = Math.floor(t / 7);
+  const deg = ((t % 7) + 7) % 7;
+  return {
+    oct, deg,
+    midi: 12 * (oct + 1) + SEMI[deg],
+    name: DEG[deg],
+    solfa: SOLF[deg],
+    full: DEG[deg] + oct
+  };
+}
+
+/* =========================================================
+   音频
+   ========================================================= */
+let audioCtx = null;
+function ensureAudio(){
+  if (!audioCtx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playMidi(midi, dur){
+  dur = dur || 0.75;
+  ensureAudio();
+  const t  = audioCtx.currentTime + 0.01;
+  const f  = 440 * Math.pow(2, (midi - 69) / 12);
+
+  const osc1 = audioCtx.createOscillator();
+  const osc2 = audioCtx.createOscillator();
+  const g2   = audioCtx.createGain();
+  const master = audioCtx.createGain();
+
+  osc1.type = 'sine';     osc1.frequency.value = f;
+  osc2.type = 'triangle'; osc2.frequency.value = f * 2;
+  g2.gain.value = 0.22;
+
+  osc1.connect(master);
+  osc2.connect(g2); g2.connect(master);
+
+  master.gain.setValueAtTime(0.0001, t);
+  master.gain.linearRampToValueAtTime(0.28, t + 0.015);
+  master.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  master.connect(audioCtx.destination);
+
+  osc1.start(t); osc2.start(t);
+  osc1.stop(t + dur + 0.06); osc2.stop(t + dur + 0.06);
+}
+
+/* =========================================================
+   谱号字形测量（离屏 SVG）
+   ========================================================= */
+let _measureSvg = null;
+const _glyphCache = {};
+
+function measureGlyph(ch){
+  if (_glyphCache[ch]) return _glyphCache[ch];
+  if (!_measureSvg){
+    _measureSvg = E('svg', {
+      style:'position:absolute;left:-9999px;top:0;width:240px;height:240px;opacity:0;pointer-events:none;overflow:visible'
+    });
+    document.body.appendChild(_measureSvg);
+  }
+  _measureSvg.innerHTML = '';
+  const t = E('text', {
+    x:0, y:0, 'font-family':CLEF_FONT, 'font-size':100, 'text-anchor':'middle'
+  }, _measureSvg);
+  t.textContent = ch;
+
+  let bb = null;
+  try { bb = t.getBBox(); } catch(e){}
+  if (!bb || !bb.width || !bb.height){
+    bb = { x:-30, y:-80, width:60, height:100 };
+  }
+  _glyphCache[ch] = bb;
+  return bb;
+}
+
+/* =========================================================
+   绘制：谱表 / 谱号 / 音符
+   ========================================================= */
+function drawClef(parent, clef){
+  const [a, b] = CLEF_SPAN[clef];
+  const top = yForStep(b), bot = yForStep(a);
+  const h   = bot - top;
+  const cx  = 40, cy = (top + bot) / 2;
+
+  const m  = measureGlyph(CLEF_CHAR[clef]);
+  const sc = h / m.height;
+  const mcx = m.x + m.width / 2;
+  const mcy = m.y + m.height / 2;
+
+  const t = E('text', {
+    'font-family': CLEF_FONT,
+    'font-size': 100,
+    fill: '#c7d3ee',
+    'text-anchor': 'middle',
+    transform: `translate(${cx} ${cy}) scale(${sc}) translate(${-mcx} ${-mcy})`
+  }, parent);
+  t.textContent = CLEF_CHAR[clef];
+}
+
+function drawStaff(svg, clef){
+  svg.innerHTML = '';
+  const g = E('g', {}, svg);
+
+  for (let i = 0; i < 5; i++){
+    const y = yForStep(8 - 2*i);
+    E('line', {
+      x1: STAFF_X1, y1: y, x2: STAFF_X2, y2: y,
+      stroke: '#5d6a88', 'stroke-width': 1.6, 'stroke-linecap': 'round'
+    }, g);
+  }
+  E('line', {
+    x1: STAFF_X1, y1: yForStep(8), x2: STAFF_X1, y2: yForStep(0),
+    stroke: '#5d6a88', 'stroke-width': 1.6
+  }, g);
+
+  drawClef(g, clef);
+  return g;
+}
+
+function drawNote(g, step, x, color){
+  const y = yForStep(step);
+
+  /* 加线 */
+  const led = [];
+  if (step < 0 && step % 2 === 0) for (let s = -2; s >= step; s -= 2) led.push(s);
+  if (step > 8 && step % 2 === 0) for (let s = 10; s <= step; s += 2) led.push(s);
+  led.forEach(s => {
+    E('line', {
+      x1: x - 14, y1: yForStep(s), x2: x + 14, y2: yForStep(s),
+      stroke: '#5d6a88', 'stroke-width': 1.6
+    }, g);
+  });
+
+  /* 符干 */
+  const up  = step < 4;
+  const sx  = up ? x + 7.3 : x - 7.3;
+  const sy2 = up ? y - 34 : y + 34;
+  E('line', {
+    x1: sx, y1: y, x2: sx, y2: sy2,
+    stroke: color, 'stroke-width': 2.2, 'stroke-linecap': 'round'
+  }, g);
+
+  /* 符头 */
+  E('ellipse', {
+    cx: x, cy: y, rx: 7.8, ry: 5.7, fill: color,
+    transform: `rotate(-20 ${x} ${y})`
+  }, g);
+}
+
+/* =========================================================
+   面板 ① 谱表结构
+   ========================================================= */
+function initBasics(){
+  const svg = document.getElementById('basicsSvg');
+  drawStaff(svg, 'treble');
+
+  const hl = E('rect', {
+    x: STAFF_X1, y: 0, width: STAFF_X2 - STAFF_X1, height: 14,
+    fill: '#4fd1c5', opacity: 0, rx: 3
+  }, svg);
+
+  const hint = document.getElementById('basicsHint');
+
+  function move(ev){
+    const pt = svg.createSVGPoint();
+    pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+
+    if (p.x < STAFF_X1 || p.x > STAFF_X2 || p.y < yForStep(8) - 7 || p.y > yForStep(0) + 7){
+      hl.setAttribute('opacity', 0);
+      hint.innerHTML = '移动鼠标，看看每条线、每个间叫什么';
+      return;
+    }
+    let step = Math.round((yForStep(0) - p.y) / SH);
+    step = Math.max(0, Math.min(8, step));
+
+    hl.setAttribute('y', yForStep(step) - 7);
+    hl.setAttribute('opacity', 0.16);
+
+    const isLine = step % 2 === 0;
+    const num = isLine ? (step / 2 + 1) : ((step + 1) / 2);
+    const note = stepToNote(step, 'treble');
+    hint.innerHTML = isLine
+      ? `第 <b>${num}</b> 线 · 音名 <b>${note.name}</b>（唱名 ${note.solfa}）`
+      : `第 <b>${num}</b> 间 · 音名 <b>${note.name}</b>（唱名 ${note.solfa}）`;
+  }
+
+  svg.addEventListener('pointermove', move);
+  svg.addEventListener('pointerleave', () => {
+    hl.setAttribute('opacity', 0);
+    hint.innerHTML = '移动鼠标，看看每条线、每个间叫什么';
+  });
+}
+
+/* =========================================================
+   面板 ② 音符地图
+   ========================================================= */
+let expClef = 'treble';
+let expStep = 0;
+
+function renderExplore(){
+  const svg = document.getElementById('exploreSvg');
+  const g = drawStaff(svg, expClef);
+  drawNote(g, expStep, NOTE_X, '#4fd1c5');
+
+  const n = stepToNote(expStep, expClef);
+  document.getElementById('expName').textContent  = n.name;
+  document.getElementById('expSolfa').textContent = n.solfa;
+  document.getElementById('expFull').textContent  = n.full;
+  document.getElementById('expFreq').textContent  =
+    (440 * Math.pow(2, (n.midi - 69) / 12)).toFixed(1) + ' Hz';
+
+  renderKeyboard(n.midi);
+}
+
+function renderKeyboard(hiMidi){
+  const svg = document.getElementById('keyboardSvg');
+  svg.innerHTML = '';
+  const WHITE = [0,2,4,5,7,9,11];
+  const names = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+  const startMidi = 60, endMidi = 84;   // C4 ~ C6
+  const wW = 28, wH = 100, bW = 17, bH = 62;
+  const totalW = ((endMidi - startMidi) / 12 | 0) * 7 * wW + wW;
+
+  let wi = 0;
+  const blacks = [];
+
+  for (let m = startMidi; m <= endMidi; m++){
+    const pc = m % 12;
+    const isWhite = WHITE.indexOf(pc) >= 0;
+    if (isWhite){
+      const active = m === hiMidi;
+      E('rect', {
+        x: wi * wW, y: 0, width: wW - 1.5, height: wH, rx: 4,
+        fill: active ? '#4fd1c5' : '#e8eefc',
+        stroke: '#9aa8c8', 'stroke-width': 1
+      }, svg);
+      if (pc === 0){
+        const t = E('text', {
+          x: wi * wW + wW/2 - 0.7, y: wH - 9,
+          'text-anchor': 'middle', 'font-size': 10,
+          fill: active ? '#06121a' : '#5a6785'
+        }, svg);
+        t.textContent = 'C' + ((m / 12) - 1);
+      }
+      wi++;
+    } else {
+      blacks.push({ m, x: wi * wW - bW / 2 - 0.5 });
+    }
+  }
+
+  blacks.forEach(b => {
+    const active = b.m === hiMidi;
+    E('rect', {
+      x: b.x, y: 0, width: bW, height: bH, rx: 3,
+      fill: active ? '#2dd4bf' : '#1b2230',
+      stroke: active ? '#4fd1c5' : '#0d1017', 'stroke-width': 1
+    }, svg);
+  });
+
+  svg.setAttribute('viewBox', `0 0 ${totalW} 104`);
+}
+
+function initExplore(){
+  const svg   = document.getElementById('exploreSvg');
+  const bT    = document.getElementById('clefTreble');
+  const bB    = document.getElementById('clefBass');
+
+  renderExplore();
+
+  bT.addEventListener('click', () => {
+    expClef = 'treble'; expStep = 0;
+    bT.classList.add('active'); bB.classList.remove('active');
+    renderExplore();
+  });
+  bB.addEventListener('click', () => {
+    expClef = 'bass'; expStep = 0;
+    bB.classList.add('active'); bT.classList.remove('active');
+    renderExplore();
+  });
+
+  document.getElementById('prevNote').onclick = () => {
+    expStep = Math.max(-4, expStep - 1); renderExplore();
+  };
+  document.getElementById('nextNote').onclick = () => {
+    expStep = Math.min(12, expStep + 1); renderExplore();
+  };
+  document.getElementById('playNote').onclick = () => {
+    playMidi(stepToNote(expStep, expClef).midi, 0.8);
+  };
+
+  svg.addEventListener('pointerdown', () => {
+    playMidi(stepToNote(expStep, expClef).midi, 0.8);
+  });
+
+  window.addEventListener('keydown', e => {
+    if (!document.getElementById('tab-explore').classList.contains('active')) return;
+    if (e.key === 'ArrowUp'){
+      expStep = Math.min(12, expStep + 1); renderExplore(); e.preventDefault();
+    } else if (e.key === 'ArrowDown'){
+      expStep = Math.max(-4, expStep - 1); renderExplore(); e.preventDefault();
+    }
+  });
+}
+
+/* =========================================================
+   面板 ③ 识谱练习
+   ========================================================= */
+function initDrill(){
+  const svg  = document.getElementById('drillSvg');
+  const btns = Array.from(document.querySelectorAll('#drillAnswers button'));
+  const st   = { right:0, total:0, streak:0, best:0 };
+
+  let cur = null, locked = false;
+
+  function render(color){
+    const g = drawStaff(svg, 'treble');
+    drawNote(g, cur.step, NOTE_X, color || '#e6ecf8');
+  }
+
+  function next(){
+    locked = false;
+    cur = { step: randInt(-2, 10) };
+    render();
+  }
+
+  function updateStats(){
+    document.getElementById('stRight').textContent  = st.right;
+    document.getElementById('stAcc').textContent    =
+      st.total ? Math.round(st.right / st.total * 100) + '%' : '—';
+    document.getElementById('stStreak').textContent = st.streak;
+    document.getElementById('stBest').textContent   = st.best;
+  }
+
+  btns.forEach(b => {
+    b.addEventListener('click', () => {
+      if (locked || !cur) return;
+      locked = true;
+
+      const correct = stepToNote(cur.step, 'treble').name;
+      const ans     = b.dataset.name;
+      st.total++;
+
+      if (ans === correct){
+        st.right++; st.streak++;
+        st.best = Math.max(st.best, st.streak);
+        b.classList.add('ok');
+        render('#4ade80');
+        playMidi(stepToNote(cur.step, 'treble').midi, 0.55);
+        updateStats();
+        setTimeout(() => { b.classList.remove('ok'); next(); }, 620);
+      } else {
+        st.streak = 0;
+        b.classList.add('bad');
+        render('#f87171');
+        const right = btns.find(x => x.dataset.name === correct);
+        if (right) right.classList.add('ok');
+        updateStats();
+        setTimeout(() => {
+          b.classList.remove('bad');
+          btns.forEach(x => x.classList.remove('ok'));
+          next();
+        }, 1150);
+      }
+    });
+  });
+
+  next();
+  updateStats();
+}
+
+/* =========================================================
+   面板 ④ 音符时值
+   ========================================================= */
+function drawRhythmNote(g, cx, cy, type, color){
+  const rx = 8, ry = 5.9;
+  const hollow = (type === 'whole' || type === 'half');
+
+  /* 符头 */
+  E('ellipse', {
+    cx, cy, rx, ry,
+    fill: hollow ? 'none' : color,
+    stroke: color,
+    'stroke-width': hollow ? 2.4 : 0,
+    transform: `rotate(-20 ${cx} ${cy})`
+  }, g);
+
+  if (type === 'whole') return;
+
+  /* 符干 */
+  const sx = cx + 7.3;
+  const sTop = cy - 38;
+  E('line', {
+    x1: sx, y1: cy, x2: sx, y2: sTop,
+    stroke: color, 'stroke-width': 2.2, 'stroke-linecap': 'round'
+  }, g);
+
+  /* 符尾 */
+  const flags = type === 'eighth' ? 1 : type === 'sixteenth' ? 2 : 0;
+  for (let i = 0; i < flags; i++){
+    const fy = sTop + i * 11;
+    E('path', {
+      d: `M ${sx} ${fy} q 16 6 11 20 q -2 -12 -11 -14 z`,
+      fill: color
+    }, g);
+  }
+}
+
+function initRhythm(){
+  const grid = document.getElementById('rhythmGrid');
+  const list = [
+    { name:'全音符',   beats:'4 拍',   type:'whole',     dur:1.7 },
+    { name:'二分音符', beats:'2 拍',   type:'half',      dur:1.0 },
+    { name:'四分音符', beats:'1 拍',   type:'quarter',   dur:0.6 },
+    { name:'八分音符', beats:'½ 拍',   type:'eighth',    dur:0.32 },
+    { name:'十六分音符', beats:'¼ 拍', type:'sixteenth', dur:0.16 }
+  ];
+
+  list.forEach(item => {
+    const cell = document.createElement('div');
+    cell.className = 'rhythm-cell';
+
+    const svg = E('svg', {
+      viewBox: '0 0 120 90',
+      style: 'width:100%;height:auto;display:block;'
+    });
+    const g = E('g', {}, svg);
+    drawRhythmNote(g, 46, 66, item.type, '#c7d3ee');
+
+    cell.appendChild(svg);
+
+    const nm = document.createElement('div');
+    nm.className = 'nm'; nm.textContent = item.name;
+    const bt = document.createElement('div');
+    bt.className = 'bt'; bt.textContent = item.beats;
+    cell.appendChild(nm); cell.appendChild(bt);
+
+    cell.addEventListener('click', () => {
+      playMidi(72, item.dur + 0.25);        // C5
+      cell.animate(
+        [{ transform:'scale(1)' }, { transform:'scale(0.94)' }, { transform:'scale(1)' }],
+        { duration: 220, easing: 'ease-out' }
+      );
+    });
+
+    grid.appendChild(cell);
+  });
+}
+
+/* =========================================================
+   Tab 切换 & 启动
+   ========================================================= */
+document.querySelectorAll('.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+initBasics();
+initExplore();
+initDrill();
+initRhythm();
+</script>
+</body>
+</html>
